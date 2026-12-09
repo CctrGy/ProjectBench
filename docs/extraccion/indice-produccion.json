@@ -1,0 +1,5396 @@
+{
+  "scope": "Python propio de paquetes de producción y entradas; no ejecutado",
+  "files": [
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/__init__.py",
+      "sha256": "eea9b6b7df88baf352ad977d781fa4b5a78b95a50fd34927084f8b4d9fb57a8b",
+      "lines": 2,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/__main__.py",
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "lines": 3,
+      "imports": [
+        ".cli"
+      ],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/cli.py",
+      "sha256": "7c7c203e178f787ca8a0f17ca66772045638cbb7156fd7b4cc91315a7985fa88",
+      "lines": 192,
+      "imports": [
+        ".",
+        ".engine",
+        ".gui",
+        ".migration",
+        ".project",
+        ".storage",
+        ".tui",
+        "__future__",
+        "argparse",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "declarations": [
+        {
+          "name": "print_json",
+          "line": 16,
+          "end_line": 17,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "json.dumps",
+            "print"
+          ]
+        },
+        {
+          "name": "delegate",
+          "line": 20,
+          "end_line": 24,
+          "kind": "FunctionDef",
+          "parameters": "root, arguments",
+          "returns": null,
+          "calls": [
+            "(root / '.project/launcher.json').is_file",
+            "launcher.is_file",
+            "local",
+            "str",
+            "subprocess.call"
+          ]
+        },
+        {
+          "name": "execution_options",
+          "line": 27,
+          "end_line": 36,
+          "kind": "FunctionDef",
+          "parameters": "arguments",
+          "returns": null,
+          "calls": [
+            "argparse.ArgumentParser",
+            "arguments.index",
+            "parser.add_argument",
+            "parser.parse_args"
+          ]
+        },
+        {
+          "name": "local",
+          "line": 39,
+          "end_line": 87,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, arguments",
+          "returns": null,
+          "calls": [
+            "(root / '.project/logs').glob",
+            "DockError",
+            "arguments.index",
+            "arguments[0].startswith",
+            "available_connectors",
+            "dict",
+            "enable_tool",
+            "execution_options",
+            "generate_launcher",
+            "getattr",
+            "grant_trust",
+            "len",
+            "list",
+            "load",
+            "p.stat",
+            "paths[0].with_suffix",
+            "paths[0].with_suffix('.log').read_text",
+            "plan",
+            "print",
+            "print_json",
+            "public_plan",
+            "read_json",
+            "recipes",
+            "run",
+            "show",
+            "sorted",
+            "stop",
+            "str",
+            "subprocess.call"
+          ]
+        },
+        {
+          "name": "main",
+          "line": 90,
+          "end_line": 188,
+          "kind": "FunctionDef",
+          "parameters": "argv=None",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "Path",
+            "Path(args[1]).resolve",
+            "Path(sys.executable).with_name",
+            "argparse.ArgumentParser",
+            "args.pop",
+            "catalog",
+            "catalog_path",
+            "change_catalog",
+            "delegate",
+            "generate_launcher",
+            "getattr",
+            "gui_entry.is_file",
+            "hasattr",
+            "initialize",
+            "len",
+            "list",
+            "local",
+            "lua_worker",
+            "parser.add_argument",
+            "parser.parse_args",
+            "preview",
+            "print",
+            "print_json",
+            "resolve_project",
+            "save_recipe",
+            "show",
+            "str",
+            "stream.reconfigure",
+            "subprocess.Popen"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 49,
+          "keys": [
+            "root",
+            "project",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 69,
+          "keys": [
+            "configured",
+            "available"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/connectors.py",
+      "sha256": "728e8518d667fcd47dbf128ba10a651a1c99277ea9c6a2222804fb9ac6f37128",
+      "lines": 22,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": [
+        {
+          "line": 2,
+          "keys": [
+            "git",
+            "pytest",
+            "ruff",
+            "coverage",
+            "npm",
+            "dotnet",
+            "cargo",
+            "go",
+            "cmake",
+            "docker",
+            "adr",
+            "gource",
+            "github-actions",
+            "archify",
+            "tohub"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 3,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 8,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 9,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 10,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 11,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 12,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 13,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 14,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 15,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 16,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 17,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 18,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 19,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 20,
+          "keys": [
+            "executable",
+            "languages",
+            "description",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 21,
+          "keys": [
+            "executable",
+            "languages",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 3,
+          "keys": [
+            "git-status",
+            "git-fetch",
+            "git-pull",
+            "git-push"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 8,
+          "keys": [
+            "test"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 9,
+          "keys": [
+            "lint"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 10,
+          "keys": [
+            "coverage"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 11,
+          "keys": [
+            "npm-test",
+            "npm-build"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 12,
+          "keys": [
+            "dotnet-build",
+            "dotnet-test"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 13,
+          "keys": [
+            "cargo-build",
+            "cargo-test"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 14,
+          "keys": [
+            "go-test"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 15,
+          "keys": [
+            "cmake-configure",
+            "cmake-build"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 16,
+          "keys": [
+            "docker-info"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 17,
+          "keys": [
+            "adr"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 18,
+          "keys": [
+            "gource"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 19,
+          "keys": [
+            "github-actions"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 21,
+          "keys": [
+            "git-save"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/engine.py",
+      "sha256": "8bad969515e32181536f468811b9a495ec16a3d16ec518e03730820c3f147bd9",
+      "lines": 552,
+      "imports": [
+        ".",
+        ".processes",
+        ".project",
+        ".storage",
+        "__future__",
+        "concurrent.futures",
+        "copy",
+        "datetime",
+        "hashlib",
+        "json",
+        "lupa.lua54",
+        "os",
+        "pathlib",
+        "psutil",
+        "queue",
+        "re",
+        "shutil",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "declarations": [
+        {
+          "name": "trust_digest",
+          "line": 23,
+          "end_line": 37,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "('shared/' + path.name).encode",
+            "(root / '.project' / folder).rglob",
+            "config.pop",
+            "digest.hexdigest",
+            "digest.update",
+            "hashlib.sha256",
+            "json.dumps",
+            "json.dumps(config, sort_keys=True).encode",
+            "load",
+            "path.is_file",
+            "path.read_bytes",
+            "path.relative_to",
+            "settings_path",
+            "shared.glob",
+            "sorted",
+            "str",
+            "str(path.relative_to(root)).encode"
+          ]
+        },
+        {
+          "name": "grant_trust",
+          "line": 40,
+          "end_line": 46,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "lock",
+            "path.with_suffix",
+            "read_json",
+            "root.resolve",
+            "settings_path",
+            "str",
+            "trust_digest",
+            "write_json"
+          ]
+        },
+        {
+          "name": "require_trust",
+          "line": 49,
+          "end_line": 52,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "read_json",
+            "root.resolve",
+            "settings_path",
+            "str",
+            "trust_digest",
+            "trusted.get"
+          ]
+        },
+        {
+          "name": "project_python",
+          "line": 55,
+          "end_line": 63,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, config: dict",
+          "returns": null,
+          "calls": [
+            "candidate.is_file",
+            "config.get",
+            "configured.replace",
+            "str"
+          ]
+        },
+        {
+          "name": "expand",
+          "line": 66,
+          "end_line": 103,
+          "kind": "FunctionDef",
+          "parameters": "value: str, root: Path, config: dict, environment: dict, profile: dict, secret_values: list[str]",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "Path",
+            "config.get",
+            "environment.get",
+            "executable.replace",
+            "executable.replace('{root}', str(root)).replace",
+            "local.is_file",
+            "manual.is_absolute",
+            "manual.is_file",
+            "match.group",
+            "name.upper",
+            "next",
+            "profile.get",
+            "profile.get('tools', {}).items",
+            "project_python",
+            "re.sub",
+            "secret_values.append",
+            "setting.get",
+            "shutil.which",
+            "str",
+            "tools.get",
+            "value.replace",
+            "value.replace('{root}', str(root)).replace"
+          ]
+        },
+        {
+          "name": "expand.substitute",
+          "line": 68,
+          "end_line": 102,
+          "kind": "FunctionDef",
+          "parameters": "match",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "Path",
+            "config.get",
+            "environment.get",
+            "executable.replace",
+            "executable.replace('{root}', str(root)).replace",
+            "local.is_file",
+            "manual.is_absolute",
+            "manual.is_file",
+            "match.group",
+            "name.upper",
+            "next",
+            "profile.get",
+            "profile.get('tools', {}).items",
+            "project_python",
+            "secret_values.append",
+            "setting.get",
+            "shutil.which",
+            "str",
+            "tools.get"
+          ]
+        },
+        {
+          "name": "plan",
+          "line": 106,
+          "end_line": 235,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, action=None, profile_name=None, extra=None, replace_args=False, apply_rules=False",
+          "returns": null,
+          "calls": [
+            "' '.join",
+            "', '.join",
+            "(root / '.project' / recipe['lua']).resolve",
+            "(root / '.project/rules').resolve",
+            "DockError",
+            "Path",
+            "Path(executable).suffix.lower",
+            "all",
+            "any",
+            "args.append",
+            "args.extend",
+            "candidate.is_absolute",
+            "candidate.is_file",
+            "config.get",
+            "config.get('tools', {}).get",
+            "config.get('tools', {}).get(tool, {}).get",
+            "copy.deepcopy",
+            "cwd.is_absolute",
+            "cwd.is_dir",
+            "cwd.resolve",
+            "dict",
+            "environment.get",
+            "expand",
+            "flags.get",
+            "getattr",
+            "int",
+            "isinstance",
+            "json.dumps",
+            "json.loads",
+            "layer.items",
+            "len",
+            "list",
+            "load",
+            "os.environ.get",
+            "profile.get",
+            "profile.get('args', {}).get",
+            "profile.get('options', {}).get",
+            "profile.get('tools', {}).get",
+            "profile.get('tools', {}).get(tool, {}).get",
+            "re.fullmatch",
+            "read_json",
+            "recipe.get",
+            "recipes",
+            "recipes(root).get",
+            "remaining.append",
+            "require_trust",
+            "result.stderr.strip",
+            "root.resolve",
+            "rule.is_relative_to",
+            "rule.read_text",
+            "schema.items",
+            "set",
+            "shutil.which",
+            "sorted",
+            "spec.get",
+            "str",
+            "subprocess.run",
+            "token.partition",
+            "token.split",
+            "type",
+            "validation.profile",
+            "values.get",
+            "values.update",
+            "{'string': str, 'integer': int, 'boolean': bool}.get"
+          ]
+        },
+        {
+          "name": "redact",
+          "line": 238,
+          "end_line": 242,
+          "kind": "FunctionDef",
+          "parameters": "text: str, secrets",
+          "returns": null,
+          "calls": [
+            "set",
+            "sorted",
+            "text.replace"
+          ]
+        },
+        {
+          "name": "public_plan",
+          "line": 245,
+          "end_line": 254,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "clean",
+            "isinstance",
+            "item.items",
+            "redact",
+            "value.get",
+            "value.items"
+          ]
+        },
+        {
+          "name": "public_plan.clean",
+          "line": 246,
+          "end_line": 253,
+          "kind": "FunctionDef",
+          "parameters": "item",
+          "returns": null,
+          "calls": [
+            "clean",
+            "isinstance",
+            "item.items",
+            "redact",
+            "value.get"
+          ]
+        },
+        {
+          "name": "lua_worker",
+          "line": 257,
+          "end_line": 272,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "LuaRuntime",
+            "isinstance",
+            "json.dumps",
+            "json.load",
+            "len",
+            "lua.execute",
+            "lua.globals",
+            "lua.table_from",
+            "print",
+            "range",
+            "table",
+            "value.items"
+          ]
+        },
+        {
+          "name": "lua_worker.table",
+          "line": 264,
+          "end_line": 269,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "isinstance",
+            "lua.table_from",
+            "table",
+            "value.items"
+          ]
+        },
+        {
+          "name": "process_alive",
+          "line": 275,
+          "end_line": 281,
+          "kind": "FunctionDef",
+          "parameters": "pid, created",
+          "returns": null,
+          "calls": [
+            "abs",
+            "process.create_time",
+            "process.is_running",
+            "psutil.Process"
+          ]
+        },
+        {
+          "name": "terminate_tree",
+          "line": 284,
+          "end_line": 302,
+          "kind": "FunctionDef",
+          "parameters": "pid",
+          "returns": null,
+          "calls": [
+            "child.terminate",
+            "parent.children",
+            "parent.terminate",
+            "process.kill",
+            "psutil.Process",
+            "psutil.wait_procs",
+            "reversed"
+          ]
+        },
+        {
+          "name": "stop",
+          "line": 305,
+          "end_line": 311,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, action=None",
+          "returns": null,
+          "calls": [
+            "(root / '.project/state').glob",
+            "path.with_suffix",
+            "process_alive",
+            "read_json",
+            "record.get",
+            "write_json"
+          ]
+        },
+        {
+          "name": "preflight",
+          "line": 314,
+          "end_line": 324,
+          "kind": "FunctionDef",
+          "parameters": "root, action=None, profile=None, chain=()",
+          "returns": null,
+          "calls": [
+            "' → '.join",
+            "DockError",
+            "all_recipes[action].get",
+            "load",
+            "preflight",
+            "recipes"
+          ]
+        },
+        {
+          "name": "external_terminal",
+          "line": 328,
+          "end_line": 353,
+          "kind": "FunctionDef",
+          "parameters": "root, action=None, profile=None, extra=None, replace_args=False, cancel=None",
+          "returns": null,
+          "calls": [
+            "(root / '.project/state').glob",
+            "DockError",
+            "cancel.is_set",
+            "child.poll",
+            "command.append",
+            "dict",
+            "getattr",
+            "path.with_suffix",
+            "read_json",
+            "record.get",
+            "str",
+            "subprocess.Popen",
+            "time.sleep",
+            "write_json"
+          ]
+        },
+        {
+          "name": "run",
+          "line": 356,
+          "end_line": 552,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, action=None, profile=None, extra=None, replace_args=False, output=print, cancel=None, chain=(), terminal=True",
+          "returns": null,
+          "calls": [
+            "' → '.join",
+            "', '.join",
+            "(logs / f'{run_id}.log').exists",
+            "(logs / f'{run_id}.log').open",
+            "(logs / f'{run_id}.log').write_text",
+            "(state_dir / old.name).unlink",
+            "DockError",
+            "ProcessTree",
+            "ThreadPoolExecutor",
+            "as_completed",
+            "cancel.is_set",
+            "clean_chunk",
+            "codes.append",
+            "datetime.now",
+            "datetime.now(timezone.utc).isoformat",
+            "emit",
+            "encoded[:log_limit - written].decode",
+            "encoded[:log_limit - written].decode('utf-8', errors='ignore').encode",
+            "external_terminal",
+            "future.result",
+            "group_cancel.set",
+            "int",
+            "len",
+            "line.encode",
+            "line.rstrip",
+            "load",
+            "load(root).get",
+            "load(root).get('logs', {}).get",
+            "lock",
+            "logs.glob",
+            "logs.mkdir",
+            "max",
+            "messages.get",
+            "messages.put",
+            "min",
+            "new_id",
+            "next",
+            "old.unlink",
+            "old.with_suffix",
+            "old.with_suffix('.log').unlink",
+            "os.environ.get",
+            "os.getpid",
+            "output",
+            "p.stat",
+            "pending.find",
+            "plan",
+            "pool.submit",
+            "preflight",
+            "previous.get",
+            "process.poll",
+            "process.stdout.close",
+            "process.stdout.readline",
+            "process.wait",
+            "process_alive",
+            "psutil.Process",
+            "psutil.Process().create_time",
+            "queue.Queue",
+            "read_json",
+            "reader.is_alive",
+            "reader.join",
+            "reader.start",
+            "reader_stop.is_set",
+            "reader_stop.set",
+            "recipe.get",
+            "record.update",
+            "redact",
+            "require_trust",
+            "round",
+            "run",
+            "send",
+            "set",
+            "set(record['resources']).intersection",
+            "sorted",
+            "state_dir.glob",
+            "state_dir.mkdir",
+            "state_file.with_suffix",
+            "state_file.with_suffix('.stop').exists",
+            "state_file.with_suffix('.stop').unlink",
+            "str",
+            "stream.flush",
+            "stream.write",
+            "subprocess.Popen",
+            "subprocess.list2cmdline",
+            "terminate_tree",
+            "threading.Event",
+            "threading.Thread",
+            "time.monotonic",
+            "tree.close",
+            "tree.terminate",
+            "write_json"
+          ]
+        },
+        {
+          "name": "run.clean_chunk",
+          "line": 423,
+          "end_line": 438,
+          "kind": "FunctionDef",
+          "parameters": "chunk, final=False",
+          "returns": null,
+          "calls": [
+            "len",
+            "max",
+            "pending.find",
+            "redact"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 235,
+          "keys": [
+            "action",
+            "profile",
+            "command",
+            "cwd",
+            "environment",
+            "secrets",
+            "recipe"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 397,
+          "keys": [
+            "id",
+            "action",
+            "resources",
+            "profile",
+            "status",
+            "pid",
+            "created",
+            "started"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 124,
+          "keys": [
+            "action",
+            "profile",
+            "steps",
+            "mode",
+            "recipe"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 197,
+          "keys": [
+            "source",
+            "context"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 197,
+          "keys": [
+            "system",
+            "profile",
+            "options",
+            "args"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 177,
+          "keys": [
+            "string",
+            "integer",
+            "boolean"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 311,
+          "keys": [
+            "stop"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 351,
+          "keys": [
+            "stop"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/gui.py",
+      "sha256": "f58f732cf46d1b54cd690d0e848245311b64e4352420c2f8f36d17212d29972f",
+      "lines": 498,
+      "imports": [
+        ".",
+        ".engine",
+        ".project",
+        ".storage",
+        "__future__",
+        "ctypes",
+        "json",
+        "os",
+        "pathlib",
+        "queue",
+        "threading",
+        "tkinter"
+      ],
+      "declarations": [
+        {
+          "name": "DockWindow",
+          "line": 20,
+          "end_line": 490,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "DockWindow.__init__",
+          "line": 21,
+          "end_line": 135,
+          "kind": "FunctionDef",
+          "parameters": "self, window, project=None",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(__file__).with_name",
+            "bar.pack",
+            "body.add",
+            "body.pack",
+            "ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID",
+            "files_bar.pack",
+            "header.pack",
+            "icon.is_file",
+            "queue.Queue",
+            "range",
+            "row.pack",
+            "self.actions.column",
+            "self.actions.heading",
+            "self.actions.pack",
+            "self.console.delete",
+            "self.console.pack",
+            "self.display",
+            "self.editor.pack",
+            "self.files.bind",
+            "self.files.pack",
+            "self.heading.pack",
+            "self.profile.pack",
+            "self.project_button.pack",
+            "self.projects.bind",
+            "self.projects.pack",
+            "self.refresh",
+            "self.subtitle.pack",
+            "self.tabs.add",
+            "self.tabs.pack",
+            "self.toggle_tool",
+            "self.tools.column",
+            "self.tools.heading",
+            "self.tools.pack",
+            "str",
+            "style.configure",
+            "style.map",
+            "style.theme_use",
+            "threading.Event",
+            "tk.Listbox",
+            "tk.PhotoImage",
+            "tk.StringVar",
+            "tk.Text",
+            "ttk.Button",
+            "ttk.Button(bar, text=text, command=command).pack",
+            "ttk.Button(files_bar, text='+ Archivo', command=self.new_file).pack",
+            "ttk.Button(files_bar, text='Guardar', command=self.save_editor).pack",
+            "ttk.Button(header, text='Catálogo…', command=self.catalog_settings).pack",
+            "ttk.Button(row, text='+ Receta', command=self.new_recipe).pack",
+            "ttk.Button(row, text='Deshabilitar', command=lambda: self.toggle_tool(False)).pack",
+            "ttk.Button(row, text='Editar receta', command=self.edit_recipe).pack",
+            "ttk.Button(row, text='Habilitar', command=lambda: self.toggle_tool(True)).pack",
+            "ttk.Button(row, text='Limpiar vista', command=lambda: self.console.delete('1.0', 'end')).pack",
+            "ttk.Button(row, text='Usar por defecto', command=self.default_action).pack",
+            "ttk.Button(row, text='Última ejecución', command=self.last_log).pack",
+            "ttk.Button(sidebar, text='Actualizar lista', command=self.refresh).pack",
+            "ttk.Combobox",
+            "ttk.Frame",
+            "ttk.Label",
+            "ttk.Label(actions_tab, text='Los argumentos son listas JSON; los scripts vinculados se editan en Configuración.', style='Muted.TLabel', wraplength=680).pack",
+            "ttk.Label(configuration_tab, text='Los cambios de configuración invalidan la autorización anterior.', style='Muted.TLabel').pack",
+            "ttk.Label(header, text='PROYECTOS  /  RECETAS  /  CONECTORES', style='Muted.TLabel').pack",
+            "ttk.Label(header, text='ProjectDock', style='Title.TLabel').pack",
+            "ttk.Label(sidebar, text='TU DOCK', style='Muted.TLabel').pack",
+            "ttk.Label(tools_tab, text='Habilitar crea recetas. No instala ni ejecuta la herramienta.', style='Muted.TLabel').pack",
+            "ttk.Label(window, textvariable=self.status, style='Muted.TLabel', padding=(22, 12)).pack",
+            "ttk.Notebook",
+            "ttk.Panedwindow",
+            "ttk.Style",
+            "ttk.Treeview",
+            "window.after",
+            "window.configure",
+            "window.geometry",
+            "window.iconphoto",
+            "window.minsize",
+            "window.protocol",
+            "window.title"
+          ]
+        },
+        {
+          "name": "DockWindow.guarded",
+          "line": 137,
+          "end_line": 142,
+          "kind": "FunctionDef",
+          "parameters": "self, function",
+          "returns": null,
+          "calls": [
+            "function",
+            "messagebox.showerror",
+            "self.status.set",
+            "str"
+          ]
+        },
+        {
+          "name": "DockWindow.refresh",
+          "line": 144,
+          "end_line": 156,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(row['path']).is_dir",
+            "Path(row['path']).resolve",
+            "catalog",
+            "enumerate",
+            "self.guarded",
+            "self.projects.delete",
+            "self.projects.insert",
+            "self.projects.see",
+            "self.projects.selection_set",
+            "self.root.resolve",
+            "self.update_project_button"
+          ]
+        },
+        {
+          "name": "DockWindow.refresh.update",
+          "line": 145,
+          "end_line": 155,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(row['path']).is_dir",
+            "Path(row['path']).resolve",
+            "catalog",
+            "enumerate",
+            "self.projects.delete",
+            "self.projects.insert",
+            "self.projects.see",
+            "self.projects.selection_set",
+            "self.root.resolve",
+            "self.update_project_button"
+          ]
+        },
+        {
+          "name": "DockWindow.update_project_button",
+          "line": 158,
+          "end_line": 164,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "bool",
+            "self.new_project_button.pack",
+            "self.new_project_button.pack_forget",
+            "self.project_button.configure",
+            "self.projects.curselection"
+          ]
+        },
+        {
+          "name": "DockWindow.project_action",
+          "line": 166,
+          "end_line": 170,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "self.projects.curselection",
+            "self.wizard"
+          ]
+        },
+        {
+          "name": "DockWindow.select_project",
+          "line": 172,
+          "end_line": 176,
+          "kind": "FunctionDef",
+          "parameters": "self, _event=None",
+          "returns": null,
+          "calls": [
+            "Path",
+            "self.guarded",
+            "self.projects.curselection",
+            "self.update_project_button"
+          ]
+        },
+        {
+          "name": "DockWindow.display",
+          "line": 178,
+          "end_line": 205,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "' '.join",
+            "' → '.join",
+            "', '.join",
+            "(self.root / '.project' / folder).rglob",
+            "(self.root / '.project/profiles').glob",
+            "Path",
+            "available_connectors",
+            "available_connectors(self.root).items",
+            "catalog_path",
+            "config.get",
+            "config.get('tools', {}).get",
+            "connector.get",
+            "len",
+            "load",
+            "p.is_file",
+            "p.relative_to",
+            "paths.extend",
+            "recipe.get",
+            "recipes",
+            "recipes(self.root).items",
+            "self.actions.delete",
+            "self.actions.exists",
+            "self.actions.get_children",
+            "self.actions.insert",
+            "self.actions.selection_set",
+            "self.files.set",
+            "self.heading.configure",
+            "self.open_editor",
+            "self.profile.set",
+            "self.status.set",
+            "self.subtitle.configure",
+            "self.tools.delete",
+            "self.tools.get_children",
+            "self.tools.insert",
+            "set",
+            "set(config['languages']).intersection",
+            "setting.get",
+            "str"
+          ]
+        },
+        {
+          "name": "DockWindow.selected_action",
+          "line": 207,
+          "end_line": 211,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "self.actions.selection"
+          ]
+        },
+        {
+          "name": "DockWindow.authorize",
+          "line": 213,
+          "end_line": 216,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "grant_trust",
+            "messagebox.askyesno",
+            "self.guarded",
+            "self.status.set"
+          ]
+        },
+        {
+          "name": "DockWindow.execute",
+          "line": 218,
+          "end_line": 236,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "run",
+            "self.console.insert",
+            "self.events.put",
+            "self.guarded",
+            "self.profile.get",
+            "self.selected_action",
+            "self.status.set",
+            "self.tabs.select",
+            "self.worker.is_alive",
+            "self.worker.start",
+            "threading.Event",
+            "threading.Thread"
+          ]
+        },
+        {
+          "name": "DockWindow.execute.start",
+          "line": 219,
+          "end_line": 235,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "run",
+            "self.console.insert",
+            "self.events.put",
+            "self.profile.get",
+            "self.selected_action",
+            "self.status.set",
+            "self.tabs.select",
+            "self.worker.is_alive",
+            "self.worker.start",
+            "threading.Event",
+            "threading.Thread"
+          ]
+        },
+        {
+          "name": "DockWindow.execute.start.worker",
+          "line": 228,
+          "end_line": 233,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "run",
+            "self.events.put"
+          ]
+        },
+        {
+          "name": "DockWindow.poll",
+          "line": 238,
+          "end_line": 250,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "int",
+            "range",
+            "self.console.delete",
+            "self.console.index",
+            "self.console.index('end-1c').split",
+            "self.console.insert",
+            "self.console.see",
+            "self.events.get_nowait",
+            "self.status.set",
+            "self.window.after"
+          ]
+        },
+        {
+          "name": "DockWindow.halt",
+          "line": 252,
+          "end_line": 256,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "self.cancel.set",
+            "self.guarded",
+            "self.status.set",
+            "stop"
+          ]
+        },
+        {
+          "name": "DockWindow.preview",
+          "line": 258,
+          "end_line": 263,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "json.dumps",
+            "plan",
+            "public_plan",
+            "self.console.insert",
+            "self.guarded",
+            "self.profile.get",
+            "self.selected_action",
+            "self.tabs.select"
+          ]
+        },
+        {
+          "name": "DockWindow.preview.preview",
+          "line": 259,
+          "end_line": 262,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "json.dumps",
+            "plan",
+            "public_plan",
+            "self.console.insert",
+            "self.profile.get",
+            "self.selected_action",
+            "self.tabs.select"
+          ]
+        },
+        {
+          "name": "DockWindow.launcher",
+          "line": 265,
+          "end_line": 269,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "generate_launcher",
+            "self.guarded",
+            "self.status.set"
+          ]
+        },
+        {
+          "name": "DockWindow.open_editor",
+          "line": 271,
+          "end_line": 278,
+          "kind": "FunctionDef",
+          "parameters": "self, _event=None",
+          "returns": null,
+          "calls": [
+            "self.editor.delete",
+            "self.editor.insert",
+            "self.editor_path.read_text",
+            "self.files.get",
+            "self.guarded"
+          ]
+        },
+        {
+          "name": "DockWindow.open_editor.read",
+          "line": 274,
+          "end_line": 277,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "self.editor.delete",
+            "self.editor.insert",
+            "self.editor_path.read_text",
+            "self.files.get"
+          ]
+        },
+        {
+          "name": "DockWindow.save_editor",
+          "line": 280,
+          "end_line": 307,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance",
+            "json.loads",
+            "load",
+            "register",
+            "self.display",
+            "self.editor.get",
+            "self.editor_path.write_text",
+            "self.files.get",
+            "self.files.set",
+            "self.guarded",
+            "self.open_editor",
+            "self.refresh",
+            "self.status.set",
+            "validation.connector",
+            "validation.profile",
+            "validation.project",
+            "validation.recipe",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.save_editor.save",
+          "line": 281,
+          "end_line": 306,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance",
+            "json.loads",
+            "load",
+            "register",
+            "self.display",
+            "self.editor.get",
+            "self.editor_path.write_text",
+            "self.files.get",
+            "self.files.set",
+            "self.open_editor",
+            "self.refresh",
+            "self.status.set",
+            "validation.connector",
+            "validation.profile",
+            "validation.project",
+            "validation.recipe",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.new_file",
+          "line": 309,
+          "end_line": 330,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "(base / name).resolve",
+            "(self.root / '.project').resolve",
+            "DockError",
+            "len",
+            "path.exists",
+            "path.is_relative_to",
+            "path.parent.mkdir",
+            "path.relative_to",
+            "path.write_text",
+            "self.display",
+            "self.files.set",
+            "self.guarded",
+            "self.open_editor",
+            "simpledialog.askstring",
+            "str",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.new_file.create",
+          "line": 315,
+          "end_line": 329,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "(base / name).resolve",
+            "(self.root / '.project').resolve",
+            "DockError",
+            "len",
+            "path.exists",
+            "path.is_relative_to",
+            "path.parent.mkdir",
+            "path.relative_to",
+            "path.write_text",
+            "self.display",
+            "self.files.set",
+            "self.open_editor",
+            "str",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.edit_recipe",
+          "line": 332,
+          "end_line": 339,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "(self.root / '.project/recipes').glob",
+            "paths[0].relative_to",
+            "read_json",
+            "read_json(p).get",
+            "self.files.set",
+            "self.guarded",
+            "self.open_editor",
+            "self.selected_action",
+            "self.tabs.select",
+            "str"
+          ]
+        },
+        {
+          "name": "DockWindow.edit_recipe.edit",
+          "line": 333,
+          "end_line": 338,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "(self.root / '.project/recipes').glob",
+            "paths[0].relative_to",
+            "read_json",
+            "read_json(p).get",
+            "self.files.set",
+            "self.open_editor",
+            "self.selected_action",
+            "self.tabs.select",
+            "str"
+          ]
+        },
+        {
+          "name": "DockWindow.new_recipe",
+          "line": 341,
+          "end_line": 355,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "all",
+            "isinstance",
+            "json.loads",
+            "save_recipe",
+            "self.display",
+            "self.guarded",
+            "simpledialog.askstring"
+          ]
+        },
+        {
+          "name": "DockWindow.default_action",
+          "line": 357,
+          "end_line": 364,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "load",
+            "self.guarded",
+            "self.profile.get",
+            "self.selected_action",
+            "self.status.set",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.default_action.save",
+          "line": 358,
+          "end_line": 363,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "load",
+            "self.profile.get",
+            "self.selected_action",
+            "self.status.set",
+            "write_json"
+          ]
+        },
+        {
+          "name": "DockWindow.toggle_tool",
+          "line": 366,
+          "end_line": 370,
+          "kind": "FunctionDef",
+          "parameters": "self, enabled",
+          "returns": null,
+          "calls": [
+            "enable_tool",
+            "self.guarded",
+            "self.tools.selection"
+          ]
+        },
+        {
+          "name": "DockWindow.last_log",
+          "line": 372,
+          "end_line": 381,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "(self.root / '.project/logs').glob",
+            "p.stat",
+            "paths[0].read_text",
+            "paths[0].with_suffix",
+            "paths[0].with_suffix('.log').read_text",
+            "self.console.insert",
+            "self.guarded",
+            "sorted"
+          ]
+        },
+        {
+          "name": "DockWindow.last_log.show",
+          "line": 373,
+          "end_line": 380,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "(self.root / '.project/logs').glob",
+            "p.stat",
+            "paths[0].read_text",
+            "paths[0].with_suffix",
+            "paths[0].with_suffix('.log').read_text",
+            "self.console.insert",
+            "sorted"
+          ]
+        },
+        {
+          "name": "DockWindow.catalog_settings",
+          "line": 383,
+          "end_line": 388,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(path).exists",
+            "change_catalog",
+            "filedialog.asksaveasfilename",
+            "messagebox.askyesno",
+            "self.guarded",
+            "self.refresh"
+          ]
+        },
+        {
+          "name": "DockWindow.wizard",
+          "line": 390,
+          "end_line": 475,
+          "kind": "FunctionDef",
+          "parameters": "self, edit=False",
+          "returns": null,
+          "calls": [
+            "','.join",
+            "(root / '.project/project.json').exists",
+            "DockError",
+            "Path",
+            "Path(folder).expanduser",
+            "Path(folder).expanduser().resolve",
+            "all",
+            "build_launcher.get",
+            "canvas.bbox",
+            "canvas.bind",
+            "canvas.configure",
+            "canvas.create_window",
+            "canvas.itemconfigure",
+            "canvas.pack",
+            "checks.pack",
+            "config.get",
+            "config.update",
+            "container.pack",
+            "default_recipe.get",
+            "detect",
+            "dialog.bind",
+            "dialog.configure",
+            "dialog.destroy",
+            "dialog.geometry",
+            "dialog.grab_set",
+            "dialog.minsize",
+            "dialog.title",
+            "dialog.transient",
+            "enable_tool",
+            "enumerate",
+            "existing.get",
+            "existing.get('tools', {}).get",
+            "existing.get('tools', {}).get(name, {}).get",
+            "fields['args'].get",
+            "fields['languages'].get",
+            "fields['languages'].get().split",
+            "fields['name'].get",
+            "fields['python'].get",
+            "filedialog.askdirectory",
+            "footer.pack",
+            "frame.bind",
+            "generate_launcher",
+            "initialize",
+            "isinstance",
+            "json.dumps",
+            "json.loads",
+            "load",
+            "messagebox.showerror",
+            "read_json",
+            "recipe_path.exists",
+            "recipes",
+            "recipes(root).get",
+            "register",
+            "scrollbar.pack",
+            "selected.items",
+            "self.display",
+            "self.guarded",
+            "self.refresh",
+            "str",
+            "tk.BooleanVar",
+            "tk.Canvas",
+            "tk.StringVar",
+            "tk.Toplevel",
+            "ttk.Button",
+            "ttk.Button(footer, text='Cancelar', command=dialog.destroy).pack",
+            "ttk.Button(footer, text='Guardar cambios' if edit else 'add', command=save).pack",
+            "ttk.Checkbutton",
+            "ttk.Checkbutton(checks, text=name, variable=variable).grid",
+            "ttk.Checkbutton(frame, text='Generar run.exe con su motor local', variable=build_launcher).pack",
+            "ttk.Entry",
+            "ttk.Entry(frame, textvariable=variable).pack",
+            "ttk.Frame",
+            "ttk.Label",
+            "ttk.Label(frame, text='Conectores iniciales', style='Muted.TLabel').pack",
+            "ttk.Label(frame, text='Crear el entorno es una receta separada: environment-create.\\nNo se instalarán herramientas ni se ejecutará el proyecto al registrarlo.', style='Muted.TLabel', wraplength=590).pack",
+            "ttk.Label(frame, text='Edita tu proyecto' if edit else 'Configura tu proyecto', font=('Segoe UI', 18, 'bold')).pack",
+            "ttk.Label(frame, text=label).pack",
+            "ttk.Label(frame, text=str(root), style='Muted.TLabel', wraplength=590).pack",
+            "ttk.Scrollbar",
+            "validation.project",
+            "variable.get",
+            "write_json",
+            "x.strip"
+          ]
+        },
+        {
+          "name": "DockWindow.wizard.save",
+          "line": 445,
+          "end_line": 472,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "all",
+            "build_launcher.get",
+            "config.get",
+            "config.update",
+            "dialog.destroy",
+            "enable_tool",
+            "existing.get",
+            "existing.get('tools', {}).get",
+            "existing.get('tools', {}).get(name, {}).get",
+            "fields['args'].get",
+            "fields['languages'].get",
+            "fields['languages'].get().split",
+            "fields['name'].get",
+            "fields['python'].get",
+            "generate_launcher",
+            "initialize",
+            "isinstance",
+            "json.loads",
+            "read_json",
+            "recipe_path.exists",
+            "register",
+            "selected.items",
+            "self.display",
+            "self.guarded",
+            "self.refresh",
+            "validation.project",
+            "variable.get",
+            "write_json",
+            "x.strip"
+          ]
+        },
+        {
+          "name": "DockWindow.wizard.save.work",
+          "line": 446,
+          "end_line": 471,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "all",
+            "build_launcher.get",
+            "config.get",
+            "config.update",
+            "dialog.destroy",
+            "enable_tool",
+            "existing.get",
+            "existing.get('tools', {}).get",
+            "existing.get('tools', {}).get(name, {}).get",
+            "fields['args'].get",
+            "fields['languages'].get",
+            "fields['languages'].get().split",
+            "fields['name'].get",
+            "fields['python'].get",
+            "generate_launcher",
+            "initialize",
+            "isinstance",
+            "json.loads",
+            "read_json",
+            "recipe_path.exists",
+            "register",
+            "selected.items",
+            "self.display",
+            "self.refresh",
+            "validation.project",
+            "variable.get",
+            "write_json",
+            "x.strip"
+          ]
+        },
+        {
+          "name": "DockWindow.close",
+          "line": 477,
+          "end_line": 484,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "messagebox.askyesno",
+            "self.cancel.set",
+            "self.window.after",
+            "self.window.destroy",
+            "self.worker.is_alive"
+          ]
+        },
+        {
+          "name": "DockWindow.finish_close",
+          "line": 486,
+          "end_line": 490,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "self.window.after",
+            "self.window.destroy",
+            "self.worker.is_alive"
+          ]
+        },
+        {
+          "name": "show",
+          "line": 493,
+          "end_line": 498,
+          "kind": "FunctionDef",
+          "parameters": "project=None",
+          "returns": null,
+          "calls": [
+            "DockWindow",
+            "ctypes.windll.shcore.SetProcessDpiAwareness",
+            "tk.Tk",
+            "window.mainloop"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 324,
+          "keys": [
+            "languages",
+            "executable",
+            "recipes"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/migration.py",
+      "sha256": "e2e46a24b01bf25053ee9414498306db5286758b5b3b9783078861cc944d3a20",
+      "lines": 38,
+      "imports": [
+        ".project",
+        ".storage",
+        "hashlib",
+        "pathlib"
+      ],
+      "declarations": [
+        {
+          "name": "preview",
+          "line": 9,
+          "end_line": 38,
+          "kind": "FunctionDef",
+          "parameters": "root",
+          "returns": null,
+          "calls": [
+            "(root / '.project/project.json').is_file",
+            "DockError",
+            "Path",
+            "Path(root).expanduser",
+            "Path(root).expanduser().resolve",
+            "detect",
+            "hashlib.sha256",
+            "hashlib.sha256(path.read_bytes()).hexdigest",
+            "ignore.exists",
+            "ignore.read_text",
+            "ignore.read_text(encoding='utf-8-sig').splitlines",
+            "path.is_file",
+            "path.read_bytes",
+            "root.is_dir",
+            "str",
+            "wrappers.append"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 21,
+          "keys": [
+            "root",
+            "read_only",
+            "languages",
+            "configured",
+            "wrappers",
+            "gitignore_suggested",
+            "gitignore_note",
+            "checks"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 17,
+          "keys": [
+            "file",
+            "sha256",
+            "decision"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/processes.py",
+      "sha256": "46d7070bda41a335a1f6ee2faa23a872800c82f598e08c4b3b87f1b67680174f",
+      "lines": 58,
+      "imports": [
+        ".engine",
+        "ctypes",
+        "os",
+        "signal"
+      ],
+      "declarations": [
+        {
+          "name": "ProcessTree",
+          "line": 7,
+          "end_line": 58,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "ProcessTree.__init__",
+          "line": 8,
+          "end_line": 40,
+          "kind": "FunctionDef",
+          "parameters": "self, process",
+          "returns": null,
+          "calls": [
+            "Extended",
+            "ctypes.WinDLL",
+            "ctypes.byref",
+            "ctypes.sizeof",
+            "int",
+            "kernel.AssignProcessToJobObject",
+            "kernel.CloseHandle",
+            "kernel.CreateJobObjectW",
+            "kernel.SetInformationJobObject"
+          ]
+        },
+        {
+          "name": "ProcessTree.terminate",
+          "line": 42,
+          "end_line": 52,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "os.killpg",
+            "self.kernel.TerminateJobObject",
+            "terminate_tree"
+          ]
+        },
+        {
+          "name": "ProcessTree.close",
+          "line": 54,
+          "end_line": 58,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "self.kernel.CloseHandle",
+            "self.terminate"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/project.py",
+      "sha256": "3c36532909be34b28a2c8a692bbf5ae61f6132b10a7a7dedf86ab3ebd949aea6",
+      "lines": 231,
+      "imports": [
+        ".",
+        ".connectors",
+        ".engine",
+        ".storage",
+        "__future__",
+        "copy",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "sys",
+        "tempfile"
+      ],
+      "declarations": [
+        {
+          "name": "detect",
+          "line": 17,
+          "end_line": 24,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "any",
+            "checks.items",
+            "next",
+            "root.glob"
+          ]
+        },
+        {
+          "name": "load",
+          "line": 27,
+          "end_line": 28,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "read_json",
+            "validation.project"
+          ]
+        },
+        {
+          "name": "recipes",
+          "line": 31,
+          "end_line": 39,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "(root / '.project/recipes').glob",
+            "DockError",
+            "read_json",
+            "sorted",
+            "validation.recipe",
+            "value.get"
+          ]
+        },
+        {
+          "name": "available_connectors",
+          "line": 42,
+          "end_line": 49,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": null,
+          "calls": [
+            "copy.deepcopy",
+            "directory.glob",
+            "directory.is_dir",
+            "read_json",
+            "settings_path",
+            "validation.connector"
+          ]
+        },
+        {
+          "name": "save_recipe",
+          "line": 52,
+          "end_line": 65,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, name: str, command: list[str], **options",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "config.get",
+            "load",
+            "path.exists",
+            "re.fullmatch",
+            "validation.recipe",
+            "write_json"
+          ]
+        },
+        {
+          "name": "enable_tool",
+          "line": 68,
+          "end_line": 80,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, name: str, enabled=True",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "available_connectors",
+            "available_connectors(root).get",
+            "config.setdefault",
+            "config.setdefault('tools', {}).setdefault",
+            "connector.get",
+            "connector.get('recipes', {}).items",
+            "load",
+            "recipes",
+            "save_recipe",
+            "set",
+            "set(config['languages']).intersection",
+            "write_json"
+          ]
+        },
+        {
+          "name": "initialize",
+          "line": 83,
+          "end_line": 145,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, name=None, languages=None, python=None",
+          "returns": null,
+          "calls": [
+            "(root / '.project' / directory).mkdir",
+            "(root / 'lanctl.py').exists",
+            "(root / 'main.py').exists",
+            "(root / 'package.json').exists",
+            "(root / 'pyproject.toml').exists",
+            "(root / 'requirements.txt').exists",
+            "(root / 'scripts/build-windows.ps1').exists",
+            "(root / f'{app}.py').exists",
+            "DockError",
+            "Path",
+            "Path(r['path']).exists",
+            "Path(r['path']).resolve",
+            "catalog",
+            "detect",
+            "load",
+            "metadata.exists",
+            "metadata.read_text",
+            "new_id",
+            "path.exists",
+            "re.search",
+            "register",
+            "root.expanduser",
+            "root.expanduser().resolve",
+            "root.is_dir",
+            "save_recipe",
+            "section.group",
+            "validation.project",
+            "write_json"
+          ]
+        },
+        {
+          "name": "generate_launcher",
+          "line": 148,
+          "end_line": 231,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, source: Path | None=None",
+          "returns": null,
+          "calls": [
+            "(destination / 'ProjectDock.exe').resolve",
+            "(root / '.project').resolve",
+            "(root / '.project/state').glob",
+            "(source / '_internal').exists",
+            "DockError",
+            "Path",
+            "Path(__file__).resolve",
+            "backup.exists",
+            "backup.rename",
+            "bootstrap.exists",
+            "copy.deepcopy",
+            "destination.exists",
+            "destination.parent.mkdir",
+            "destination.rename",
+            "engine.exists",
+            "engine.resolve",
+            "getattr",
+            "hashlib.sha256",
+            "hashlib.sha256(old_bootstrap.read_bytes()).hexdigest",
+            "hashlib.sha256(target.read_bytes()).hexdigest",
+            "load",
+            "lock",
+            "marker.exists",
+            "marker.unlink",
+            "new_runtime.mkdir",
+            "new_runtime.rename",
+            "old_bootstrap.exists",
+            "old_bootstrap.read_bytes",
+            "old_run.exists",
+            "os.replace",
+            "process_alive",
+            "read_json",
+            "read_json(marker).get",
+            "root.resolve",
+            "shutil.copy2",
+            "shutil.copytree",
+            "shutil.rmtree",
+            "staging.resolve",
+            "staging.resolve().is_relative_to",
+            "state.get",
+            "target.exists",
+            "target.read_bytes",
+            "target.unlink",
+            "tempfile.mkdtemp",
+            "write_json"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 18,
+          "keys": [
+            "python",
+            "javascript",
+            "typescript",
+            "dotnet",
+            "rust",
+            "go",
+            "cpp"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 58,
+          "keys": [
+            "name",
+            "command",
+            "cwd",
+            "args",
+            "environment",
+            "instance",
+            "timeout"
+          ],
+          "dynamic_keys": true
+        },
+        {
+          "line": 96,
+          "keys": [
+            "schema",
+            "id",
+            "instance_id",
+            "name",
+            "languages",
+            "default_action",
+            "default_profile",
+            "python",
+            "trusted",
+            "portability",
+            "tools",
+            "logs",
+            "version",
+            "launcher_version"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 99,
+          "keys": [
+            "keep_runs"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 102,
+          "keys": [
+            "environment",
+            "args",
+            "tools"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 75,
+          "keys": [
+            "executable",
+            "priority"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 116,
+          "keys": [
+            "enabled",
+            "executable",
+            "priority"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 206,
+          "keys": [
+            "version",
+            "engine",
+            "sha256"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/storage.py",
+      "sha256": "62d8f42d93416b45489e94f264edbc673814bed075c9a803580faac9f5de07f2",
+      "lines": 162,
+      "imports": [
+        "__future__",
+        "contextlib",
+        "ctypes",
+        "fcntl",
+        "json",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "tempfile",
+        "time",
+        "uuid"
+      ],
+      "declarations": [
+        {
+          "name": "DockError",
+          "line": 13,
+          "end_line": 14,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "read_json",
+          "line": 17,
+          "end_line": 25,
+          "kind": "FunctionDef",
+          "parameters": "path: Path, default=None",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "ValueError",
+            "json.loads",
+            "path.exists",
+            "path.read_text"
+          ]
+        },
+        {
+          "name": "write_json",
+          "line": 28,
+          "end_line": 39,
+          "kind": "FunctionDef",
+          "parameters": "path: Path, value",
+          "returns": null,
+          "calls": [
+            "json.dumps",
+            "os.fdopen",
+            "os.fsync",
+            "os.path.exists",
+            "os.replace",
+            "os.unlink",
+            "path.parent.mkdir",
+            "stream.fileno",
+            "stream.flush",
+            "stream.write",
+            "tempfile.mkstemp"
+          ]
+        },
+        {
+          "name": "lock",
+          "line": 43,
+          "end_line": 75,
+          "kind": "FunctionDef",
+          "parameters": "path: Path",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "fcntl.flock",
+            "msvcrt.locking",
+            "path.open",
+            "path.parent.mkdir",
+            "stream.fileno",
+            "stream.flush",
+            "stream.seek",
+            "stream.tell",
+            "stream.write",
+            "time.monotonic",
+            "time.sleep"
+          ]
+        },
+        {
+          "name": "documents",
+          "line": 78,
+          "end_line": 83,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "Path",
+          "calls": [
+            "Path",
+            "Path.home",
+            "ctypes.create_unicode_buffer",
+            "ctypes.windll.shell32.SHGetFolderPathW"
+          ]
+        },
+        {
+          "name": "settings_path",
+          "line": 86,
+          "end_line": 88,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "Path",
+          "calls": [
+            "Path",
+            "Path.home",
+            "os.environ.get",
+            "str"
+          ]
+        },
+        {
+          "name": "catalog_path",
+          "line": 91,
+          "end_line": 98,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "Path",
+          "calls": [
+            "DockError",
+            "Path",
+            "Path(override).expanduser",
+            "Path(override).expanduser().resolve",
+            "documents",
+            "isinstance",
+            "os.environ.get",
+            "read_json",
+            "settings.get",
+            "settings_path",
+            "str"
+          ]
+        },
+        {
+          "name": "catalog",
+          "line": 101,
+          "end_line": 104,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "catalog_path",
+            "read_json",
+            "validate_catalog"
+          ]
+        },
+        {
+          "name": "validate_catalog",
+          "line": 107,
+          "end_line": 112,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "any",
+            "isinstance",
+            "row.get",
+            "value.get"
+          ]
+        },
+        {
+          "name": "register",
+          "line": 115,
+          "end_line": 127,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, config: dict",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(r['path']).exists",
+            "Path(r['path']).resolve",
+            "catalog",
+            "catalog_path",
+            "db['projects'].append",
+            "lock",
+            "next",
+            "path.with_suffix",
+            "root.resolve",
+            "row.update",
+            "str",
+            "write_json"
+          ]
+        },
+        {
+          "name": "resolve_project",
+          "line": 130,
+          "end_line": 140,
+          "kind": "FunctionDef",
+          "parameters": "value: str",
+          "returns": "Path",
+          "calls": [
+            "(direct / '.project/project.json').is_file",
+            "DockError",
+            "Path",
+            "Path(value).expanduser",
+            "catalog",
+            "direct.resolve",
+            "len",
+            "r['instance_id'].casefold",
+            "r['name'].casefold",
+            "root.is_dir",
+            "value.casefold"
+          ]
+        },
+        {
+          "name": "change_catalog",
+          "line": 143,
+          "end_line": 158,
+          "kind": "FunctionDef",
+          "parameters": "destination: Path, copy_current=False",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "catalog",
+            "catalog_path",
+            "catalog_path().resolve",
+            "destination.exists",
+            "destination.expanduser",
+            "destination.expanduser().resolve",
+            "os.environ.get",
+            "read_json",
+            "settings_path",
+            "str",
+            "validate_catalog",
+            "write_json"
+          ]
+        },
+        {
+          "name": "new_id",
+          "line": 161,
+          "end_line": 162,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "str",
+            "uuid.uuid4"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 102,
+          "keys": [
+            "schema",
+            "projects"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 122,
+          "keys": [
+            "name",
+            "path",
+            "project_id",
+            "instance_id"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 155,
+          "keys": [
+            "schema",
+            "projects"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/tui.py",
+      "sha256": "fc71525ba685c0851995f8941a5dbe2af6c6e70f229021e27a0618b71a9580e1",
+      "lines": 42,
+      "imports": [
+        ".engine",
+        ".gui",
+        ".project",
+        ".storage",
+        "pathlib"
+      ],
+      "declarations": [
+        {
+          "name": "show",
+          "line": 8,
+          "end_line": 42,
+          "kind": "FunctionDef",
+          "parameters": "root=None",
+          "returns": null,
+          "calls": [
+            "Path",
+            "answer.lower",
+            "catalog",
+            "enumerate",
+            "grant_trust",
+            "gui",
+            "input",
+            "input(' > ').strip",
+            "input(' Proyecto / q salir > ').strip",
+            "input('¿Autorizar la configuración actual? [sí/no] ').lower",
+            "int",
+            "list",
+            "load",
+            "print",
+            "recipes",
+            "run"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "src/projectdock/validation.py",
+      "sha256": "f7898d3ffa6eeafa5c814a2394d3791dcd5693fb1daa5743cd4b4853712963d9",
+      "lines": 142,
+      "imports": [
+        ".storage",
+        "math",
+        "re"
+      ],
+      "declarations": [
+        {
+          "name": "mapping",
+          "line": 10,
+          "end_line": 13,
+          "kind": "FunctionDef",
+          "parameters": "value, label",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "strings",
+          "line": 16,
+          "end_line": 18,
+          "kind": "FunctionDef",
+          "parameters": "value, label, nonempty=False",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "all",
+            "isinstance"
+          ]
+        },
+        {
+          "name": "name",
+          "line": 21,
+          "end_line": 25,
+          "kind": "FunctionDef",
+          "parameters": "value, label, allow_empty=False",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance",
+            "re.fullmatch"
+          ]
+        },
+        {
+          "name": "environment",
+          "line": 28,
+          "end_line": 34,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "any",
+            "isinstance",
+            "mapping",
+            "str",
+            "value.items"
+          ]
+        },
+        {
+          "name": "tools",
+          "line": 37,
+          "end_line": 47,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance",
+            "item.get",
+            "mapping",
+            "name",
+            "type",
+            "value.items"
+          ]
+        },
+        {
+          "name": "project",
+          "line": 50,
+          "end_line": 68,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "environment",
+            "isinstance",
+            "mapping",
+            "name",
+            "strings",
+            "tools",
+            "type",
+            "value.get",
+            "value[key].strip"
+          ]
+        },
+        {
+          "name": "recipe",
+          "line": 71,
+          "end_line": 119,
+          "kind": "FunctionDef",
+          "parameters": "value, fallback=''",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "any",
+            "environment",
+            "flag.startswith",
+            "flags.add",
+            "isinstance",
+            "mapping",
+            "math.isfinite",
+            "name",
+            "options.items",
+            "set",
+            "spec.get",
+            "strings",
+            "type",
+            "value.get"
+          ]
+        },
+        {
+          "name": "profile",
+          "line": 122,
+          "end_line": 132,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "environment",
+            "mapping",
+            "mapping(value.get('args', {}), 'args de perfil').items",
+            "mapping(value.get('options', {}), 'options de perfil').items",
+            "name",
+            "strings",
+            "tools",
+            "value.get"
+          ]
+        },
+        {
+          "name": "connector",
+          "line": 135,
+          "end_line": 142,
+          "kind": "FunctionDef",
+          "parameters": "value",
+          "returns": null,
+          "calls": [
+            "DockError",
+            "isinstance",
+            "mapping",
+            "mapping(value.get('recipes', {}), 'recipes').items",
+            "recipe",
+            "strings",
+            "value.get"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 141,
+          "keys": [
+            "name",
+            "command"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectDock",
+      "path": "launcher.py",
+      "sha256": "a86380b0a27caecda5d00d3b8df5bb8a374e0abfdc4290da6a0d89eafcdc4858",
+      "lines": 33,
+      "imports": [
+        "ctypes",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "declarations": [
+        {
+          "name": "main",
+          "line": 8,
+          "end_line": 29,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(sys.executable).resolve",
+            "ctypes.c_ulong * 4",
+            "ctypes.windll.kernel32.GetConsoleProcessList",
+            "ctypes.windll.user32.MessageBoxW",
+            "engine.is_file",
+            "print",
+            "str",
+            "subprocess.call"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "gui_launcher.py",
+      "sha256": "b53c28bb7ad7d811e1d12431c98b2599426916b869b1ade3b77a8cec1aeb4c1b",
+      "lines": 20,
+      "imports": [
+        "ctypes",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "declarations": [
+        {
+          "name": "main",
+          "line": 8,
+          "end_line": 16,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": null,
+          "calls": [
+            "Path",
+            "Path(sys.executable).resolve",
+            "Path(sys.executable).resolve().with_name",
+            "ctypes.windll.user32.MessageBoxW",
+            "str",
+            "subprocess.Popen"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectDock",
+      "path": "entrypoint.py",
+      "sha256": "40aa1cac4d5e0b58f9d7cce9da6c9b359ce1542a4bc7861465b68872f5abc9b3",
+      "lines": 3,
+      "imports": [
+        "projectdock.cli"
+      ],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/__init__.py",
+      "sha256": "c62038d4ae091f808a198309971b69658f92f0b95988e8df5de9e4997be55988",
+      "lines": 1,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/actions.py",
+      "sha256": "59acefb24c9369924fa39febb5bc5c1f370cda96a23d85eb5ee7d1603f598324",
+      "lines": 69,
+      "imports": [
+        "__future__",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "typing"
+      ],
+      "declarations": [
+        {
+          "name": "hidden_process",
+          "line": 12,
+          "end_line": 20,
+          "kind": "FunctionDef",
+          "parameters": "command: list[str], cwd: Path",
+          "returns": "subprocess.Popen[Any]",
+          "calls": [
+            "subprocess.Popen"
+          ]
+        },
+        {
+          "name": "python_launcher",
+          "line": 23,
+          "end_line": 24,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "str",
+          "calls": []
+        },
+        {
+          "name": "venv_python",
+          "line": 27,
+          "end_line": 30,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": "Path",
+          "calls": []
+        },
+        {
+          "name": "project_command",
+          "line": 33,
+          "end_line": 65,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, action: str",
+          "returns": "list[str]",
+          "calls": [
+            "FileNotFoundError",
+            "Path",
+            "Path(__file__).resolve",
+            "ValueError",
+            "entry.append",
+            "getattr",
+            "python.is_file",
+            "str",
+            "venv_python"
+          ]
+        },
+        {
+          "name": "start_project_action",
+          "line": 68,
+          "end_line": 69,
+          "kind": "FunctionDef",
+          "parameters": "root: Path, action: str",
+          "returns": "subprocess.Popen[Any]",
+          "calls": [
+            "hidden_process",
+            "project_command"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/api.py",
+      "sha256": "b933e0bee05027fbb1c919748afb770844d4e967a734c0d75ec6f4295df017ff",
+      "lines": 569,
+      "imports": [
+        "__future__",
+        "app.actions",
+        "app.project",
+        "app.scaffolder",
+        "app.settings",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess",
+        "typing",
+        "uuid"
+      ],
+      "declarations": [
+        {
+          "name": "ProjectManagerApi",
+          "line": 25,
+          "end_line": 569,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "ProjectManagerApi.__init__",
+          "line": 26,
+          "end_line": 31,
+          "kind": "FunctionDef",
+          "parameters": "self, initial_project: Project | None",
+          "returns": "None",
+          "calls": []
+        },
+        {
+          "name": "ProjectManagerApi._ok",
+          "line": 34,
+          "end_line": 35,
+          "kind": "FunctionDef",
+          "parameters": "**values: Any",
+          "returns": "dict[str, Any]",
+          "calls": []
+        },
+        {
+          "name": "ProjectManagerApi._error",
+          "line": 38,
+          "end_line": 39,
+          "kind": "FunctionDef",
+          "parameters": "message: str",
+          "returns": "dict[str, Any]",
+          "calls": []
+        },
+        {
+          "name": "ProjectManagerApi.initial_state",
+          "line": 41,
+          "end_line": 44,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._ok",
+            "self.current_project.to_dict"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.choose_parent_folder",
+          "line": 46,
+          "end_line": 47,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._start_folder_picker"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.open_project",
+          "line": 49,
+          "end_line": 50,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._start_folder_picker"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.choose_url_opener",
+          "line": 52,
+          "end_line": 80,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._error",
+            "self._folder_picker.poll",
+            "self._ok",
+            "str",
+            "subprocess.Popen",
+            "text",
+            "text('settings.url_opener_selector').replace"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.open_project_path",
+          "line": 82,
+          "end_line": 87,
+          "kind": "FunctionDef",
+          "parameters": "self, path: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "Path",
+            "Path(path).expanduser",
+            "Project.load",
+            "candidate.is_dir",
+            "self._error",
+            "self._ok",
+            "self.current_project.to_dict",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi._start_folder_picker",
+          "line": 89,
+          "end_line": 125,
+          "kind": "FunctionDef",
+          "parameters": "self, mode: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._error",
+            "self._folder_picker.poll",
+            "self._ok",
+            "str",
+            "subprocess.Popen",
+            "text",
+            "text(message_key).replace"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.poll_folder_picker",
+          "line": 127,
+          "end_line": 152,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "Path",
+            "Path(selected).resolve",
+            "Project.load",
+            "process.communicate",
+            "process.poll",
+            "self._error",
+            "self._ok",
+            "self.current_project.to_dict",
+            "stderr.strip",
+            "stdout.strip",
+            "str",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.create_project",
+          "line": 154,
+          "end_line": 168,
+          "kind": "FunctionDef",
+          "parameters": "self, parent: str, name: str, include_gui: bool, include_cmd: bool, dependencies: list[dict[str, str] | str]",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "create_project",
+            "self._error",
+            "self._ok",
+            "self.current_project.to_dict",
+            "str"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.make_launcher",
+          "line": 170,
+          "end_line": 197,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "launcher.write_text",
+            "self._error",
+            "self._ok",
+            "str",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.run_action",
+          "line": 199,
+          "end_line": 216,
+          "kind": "FunctionDef",
+          "parameters": "self, action: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._error",
+            "self._is_project_manager_source",
+            "self._ok",
+            "start_project_action",
+            "str",
+            "text",
+            "uuid.uuid4"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi._is_project_manager_source",
+          "line": 218,
+          "end_line": 229,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "bool",
+          "calls": [
+            "api_path.is_file",
+            "main_path.is_file",
+            "main_path.read_text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.action_status",
+          "line": 231,
+          "end_line": 239,
+          "kind": "FunctionDef",
+          "parameters": "self, token: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "process.poll",
+            "self._actions.get",
+            "self._actions.pop",
+            "self._error",
+            "self._ok",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.open_tohub",
+          "line": 241,
+          "end_line": 254,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._error",
+            "self._ok",
+            "shutil.which",
+            "str",
+            "subprocess.Popen",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.git_action",
+          "line": 256,
+          "end_line": 296,
+          "kind": "FunctionDef",
+          "parameters": "self, action: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "self._error",
+            "self._ok",
+            "shutil.which",
+            "str",
+            "subprocess.Popen",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.undo_commits",
+          "line": 298,
+          "end_line": 325,
+          "kind": "FunctionDef",
+          "parameters": "self, count: int",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "int",
+            "range",
+            "self._error",
+            "self._ok",
+            "str",
+            "subprocess.Popen",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.git_remote",
+          "line": 327,
+          "end_line": 365,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "fallback.stdout.strip",
+            "name.strip",
+            "remotes.stdout.splitlines",
+            "result.stdout.strip",
+            "self._github_web_url",
+            "self._ok",
+            "subprocess.run"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.set_git_remote",
+          "line": 367,
+          "end_line": 402,
+          "kind": "FunctionDef",
+          "parameters": "self, remote: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "remote.strip",
+            "self._error",
+            "self._github_web_url",
+            "self._ok",
+            "subprocess.run",
+            "text"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi._github_web_url",
+          "line": 405,
+          "end_line": 415,
+          "kind": "FunctionDef",
+          "parameters": "remote: str",
+          "returns": "str",
+          "calls": [
+            "https.group",
+            "https.group(1).removesuffix",
+            "https.group(1).removesuffix('.git').rstrip",
+            "re.fullmatch",
+            "remote.strip",
+            "ssh.group",
+            "ssh.group(1).removesuffix"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.open_git_url",
+          "line": 417,
+          "end_line": 436,
+          "kind": "FunctionDef",
+          "parameters": "self, url: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "load_options",
+            "load_options().get",
+            "opener.strip",
+            "os.path.expandvars",
+            "os.startfile",
+            "re.fullmatch",
+            "self._error",
+            "self._github_web_url",
+            "self._ok",
+            "str",
+            "str(load_options().get('url_opener') or '').strip",
+            "subprocess.Popen",
+            "text",
+            "url.strip"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.requirements",
+          "line": 438,
+          "end_line": 473,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "json.loads",
+            "line.lstrip",
+            "line.lstrip().startswith",
+            "line.strip",
+            "path.is_file",
+            "path.read_text",
+            "path.read_text(encoding='utf-8').splitlines",
+            "python.is_file",
+            "self._error",
+            "self._ok",
+            "str",
+            "subprocess.run",
+            "text",
+            "venv_python"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.install_requirement",
+          "line": 475,
+          "end_line": 494,
+          "kind": "FunctionDef",
+          "parameters": "self, package: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "hidden_process",
+            "package.strip",
+            "python.is_file",
+            "re.fullmatch",
+            "self._add_requirement_line",
+            "self._error",
+            "self._ok",
+            "str",
+            "text",
+            "uuid.uuid4",
+            "venv_python"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.uninstall_requirement",
+          "line": 496,
+          "end_line": 515,
+          "kind": "FunctionDef",
+          "parameters": "self, package: str",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "hidden_process",
+            "package.strip",
+            "python.is_file",
+            "re.fullmatch",
+            "self._error",
+            "self._ok",
+            "self._remove_requirement_line",
+            "str",
+            "text",
+            "uuid.uuid4",
+            "venv_python"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi._add_requirement_line",
+          "line": 517,
+          "end_line": 526,
+          "kind": "FunctionDef",
+          "parameters": "self, package: str",
+          "returns": "None",
+          "calls": [
+            "'\\n'.join",
+            "lines.append",
+            "path.is_file",
+            "path.read_text",
+            "path.read_text(encoding='utf-8').splitlines",
+            "path.write_text",
+            "re.split",
+            "re.split('[<>=!~]', line, maxsplit=1)[0].strip",
+            "re.split('[<>=!~]', line, maxsplit=1)[0].strip().casefold",
+            "re.split('[<>=!~]', package, maxsplit=1)[0].casefold"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi._remove_requirement_line",
+          "line": 528,
+          "end_line": 537,
+          "kind": "FunctionDef",
+          "parameters": "self, package: str",
+          "returns": "None",
+          "calls": [
+            "'\\n'.join",
+            "package.casefold",
+            "path.is_file",
+            "path.read_text",
+            "path.read_text(encoding='utf-8').splitlines",
+            "path.write_text",
+            "re.split",
+            "re.split('[<>=!~]', line, maxsplit=1)[0].strip",
+            "re.split('[<>=!~]', line, maxsplit=1)[0].strip().casefold"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.library_catalog",
+          "line": 539,
+          "end_line": 540,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "load_libraries",
+            "self._ok"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.refresh_libraries",
+          "line": 542,
+          "end_line": 546,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "scan_installed_libraries",
+            "self._error",
+            "self._ok",
+            "str"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.get_options",
+          "line": 548,
+          "end_line": 549,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "load_options",
+            "self._ok"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.get_language",
+          "line": 551,
+          "end_line": 552,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "load_language",
+            "self._ok"
+          ]
+        },
+        {
+          "name": "ProjectManagerApi.update_options",
+          "line": 554,
+          "end_line": 569,
+          "kind": "FunctionDef",
+          "parameters": "self, gui_library: str, gui_requires_folder: bool, url_opener: str=''",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "gui_library.strip",
+            "save_options",
+            "self._error",
+            "self._ok",
+            "text"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 35,
+          "keys": [
+            "ok"
+          ],
+          "dynamic_keys": true
+        },
+        {
+          "line": 39,
+          "keys": [
+            "ok",
+            "error"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 263,
+          "keys": [
+            "save",
+            "upload"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 142,
+          "keys": [
+            "ok",
+            "pending",
+            "cancelled"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 289,
+          "keys": [
+            "Actualización desde Git",
+            "Guardado",
+            "Subida"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 562,
+          "keys": [
+            "gui_library",
+            "gui_requires_folder",
+            "url_opener"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/project.py",
+      "sha256": "3dfb550e714c8cc1a9debd09117a60dae0b5156fd49d222d7e6532e3630a648a",
+      "lines": 70,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "declarations": [
+        {
+          "name": "Project",
+          "line": 13,
+          "end_line": 59,
+          "kind": "ClassDef",
+          "annotated_fields": [
+            {
+              "name": "root",
+              "type": "Path",
+              "default": null,
+              "line": 14
+            },
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "line": 15
+            },
+            {
+              "name": "version",
+              "type": "int",
+              "default": "1",
+              "line": 16
+            },
+            {
+              "name": "gui",
+              "type": "bool",
+              "default": "False",
+              "line": 17
+            },
+            {
+              "name": "dependencies",
+              "type": "list[str]",
+              "default": "field(default_factory=list)",
+              "line": 18
+            }
+          ]
+        },
+        {
+          "name": "Project.load",
+          "line": 21,
+          "end_line": 36,
+          "kind": "FunctionDef",
+          "parameters": "cls, path: str | Path",
+          "returns": "'Project'",
+          "calls": [
+            "(root / 'gui').is_dir",
+            "Path",
+            "Path(path).expanduser",
+            "Path(path).expanduser().resolve",
+            "bool",
+            "cls",
+            "config.get",
+            "config_path.is_file",
+            "config_path.read_text",
+            "int",
+            "json.loads",
+            "list",
+            "str"
+          ]
+        },
+        {
+          "name": "Project.command_path",
+          "line": 38,
+          "end_line": 41,
+          "kind": "FunctionDef",
+          "parameters": "self, name: str",
+          "returns": "Path",
+          "calls": [
+            "modern.is_file"
+          ]
+        },
+        {
+          "name": "Project.has_git",
+          "line": 44,
+          "end_line": 45,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "bool",
+          "calls": [
+            "(self.root / '.git').exists"
+          ]
+        },
+        {
+          "name": "Project.to_dict",
+          "line": 47,
+          "end_line": 59,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "(self.root / 'main.py').is_file",
+            "str"
+          ]
+        },
+        {
+          "name": "detect_initial_project",
+          "line": 62,
+          "end_line": 70,
+          "kind": "FunctionDef",
+          "parameters": "requested: str | None=None",
+          "returns": "Project | None",
+          "calls": [
+            "(candidate / '.git').exists",
+            "Path",
+            "Path(requested).expanduser",
+            "Path(requested).expanduser().resolve",
+            "Path.cwd",
+            "Path.cwd().resolve",
+            "Project.load",
+            "candidate.is_dir",
+            "candidate.is_file"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 48,
+          "keys": [
+            "name",
+            "version",
+            "path",
+            "git",
+            "main",
+            "gui",
+            "dependencies",
+            "commands"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/project_worker.py",
+      "sha256": "09c39702c89ed7ed7f03bc215beb2c91c3d8caa269e9dcdefa622a7ade88e240",
+      "lines": 44,
+      "imports": [
+        "__future__",
+        "app.actions",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ],
+      "declarations": [
+        {
+          "name": "setup",
+          "line": 10,
+          "end_line": 34,
+          "kind": "FunctionDef",
+          "parameters": "root: Path",
+          "returns": "int",
+          "calls": [
+            "python.is_file",
+            "python_launcher",
+            "requirements.is_file",
+            "str",
+            "subprocess.run",
+            "venv_python"
+          ]
+        },
+        {
+          "name": "main",
+          "line": 37,
+          "end_line": 40,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "int",
+          "calls": [
+            "Path",
+            "Path(sys.argv[2]).resolve",
+            "len",
+            "setup"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/scaffolder.py",
+      "sha256": "2b296b75990cc1f1c22e20dc61e8199f3c4cb2003a00d5d56ddfc3d4645abe77",
+      "lines": 97,
+      "imports": [
+        "__future__",
+        "app.project",
+        "app.settings",
+        "app.templates",
+        "json",
+        "pathlib",
+        "re"
+      ],
+      "declarations": [
+        {
+          "name": "ProjectCreationError",
+          "line": 12,
+          "end_line": 13,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "create_project",
+          "line": 16,
+          "end_line": 97,
+          "kind": "FunctionDef",
+          "parameters": "parent: str, name: str, include_gui: bool, include_cmd: bool, dependencies: list[dict[str, str] | str]",
+          "returns": "Project",
+          "calls": [
+            "'\\n'.join",
+            "(base / name).resolve",
+            "(root / '.gitignore').write_text",
+            "(root / 'app').mkdir",
+            "(root / 'data' / name).mkdir",
+            "(root / 'gui').mkdir",
+            "(root / 'launcher.cmd').write_text",
+            "(root / 'main.py').write_text",
+            "(root / 'project.json').write_text",
+            "(root / 'requirements.txt').write_text",
+            "Path",
+            "Path(parent).expanduser",
+            "Project.load",
+            "ProjectCreationError",
+            "any",
+            "base.is_dir",
+            "bool",
+            "dict.fromkeys",
+            "isinstance",
+            "item.get",
+            "json.dumps",
+            "list",
+            "load_main_template",
+            "load_options",
+            "name.strip",
+            "package.casefold",
+            "re.fullmatch",
+            "requirements.append",
+            "requirements.extend",
+            "root.exists",
+            "root.iterdir",
+            "root.mkdir",
+            "seen.add",
+            "selected.append",
+            "set",
+            "str",
+            "str(item.get('name', '')).strip",
+            "str(item.get('version', 'latest')).strip",
+            "text"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 81,
+          "keys": [
+            "name",
+            "version",
+            "gui",
+            "commands",
+            "dependencies"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 50,
+          "keys": [
+            "name",
+            "version"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 59,
+          "keys": [
+            "name",
+            "version"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/settings.py",
+      "sha256": "e3d2d644532c459cb7b3837b14b54d7f76bac8c93501c56e3dd19678aaffd135",
+      "lines": 283,
+      "imports": [
+        "__future__",
+        "datetime",
+        "importlib.metadata",
+        "json",
+        "pathlib",
+        "sys",
+        "typing"
+      ],
+      "declarations": [
+        {
+          "name": "application_root",
+          "line": 27,
+          "end_line": 30,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "Path",
+          "calls": [
+            "Path",
+            "Path(__file__).resolve",
+            "Path(sys.executable).resolve",
+            "getattr"
+          ]
+        },
+        {
+          "name": "ensure_data_files",
+          "line": 183,
+          "end_line": 197,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "None",
+          "calls": [
+            "DATA_DIR.mkdir",
+            "LANGUAGE_PATH.exists",
+            "LANGUAGE_PATH.write_text",
+            "LEGACY_OPTIONS_PATH.exists",
+            "LEGACY_OPTIONS_PATH.replace",
+            "LIBRARIES_PATH.exists",
+            "MAIN_TEMPLATE_PATH.exists",
+            "MAIN_TEMPLATE_PATH.write_text",
+            "PREFERENCES_PATH.exists",
+            "json.dumps",
+            "save_options",
+            "scan_installed_libraries"
+          ]
+        },
+        {
+          "name": "load_options",
+          "line": 200,
+          "end_line": 206,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "PREFERENCES_PATH.read_text",
+            "ensure_data_files",
+            "json.loads"
+          ]
+        },
+        {
+          "name": "save_options",
+          "line": 209,
+          "end_line": 226,
+          "kind": "FunctionDef",
+          "parameters": "options: dict[str, Any]",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "DATA_DIR.mkdir",
+            "PREFERENCES_PATH.write_text",
+            "bool",
+            "json.dumps",
+            "options.get",
+            "str",
+            "str(options.get('gui_library') or DEFAULT_OPTIONS['gui_library']).strip",
+            "str(options.get('url_opener') or '').strip"
+          ]
+        },
+        {
+          "name": "load_main_template",
+          "line": 229,
+          "end_line": 231,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "str",
+          "calls": [
+            "MAIN_TEMPLATE_PATH.read_text",
+            "ensure_data_files"
+          ]
+        },
+        {
+          "name": "load_language",
+          "line": 234,
+          "end_line": 240,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "LANGUAGE_PATH.read_text",
+            "ensure_data_files",
+            "isinstance",
+            "json.loads"
+          ]
+        },
+        {
+          "name": "text",
+          "line": 243,
+          "end_line": 252,
+          "kind": "FunctionDef",
+          "parameters": "key: str, **values: Any",
+          "returns": "str",
+          "calls": [
+            "isinstance",
+            "key.split",
+            "load_language",
+            "str",
+            "str(current).format"
+          ]
+        },
+        {
+          "name": "scan_installed_libraries",
+          "line": 255,
+          "end_line": 275,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "DATA_DIR.mkdir",
+            "LIBRARIES_PATH.write_text",
+            "datetime.now",
+            "datetime.now(timezone.utc).isoformat",
+            "distribution.metadata.get",
+            "importlib.metadata.distributions",
+            "item['name'].casefold",
+            "json.dumps",
+            "name.casefold",
+            "packages.values",
+            "sorted",
+            "sys.version.split"
+          ]
+        },
+        {
+          "name": "load_libraries",
+          "line": 278,
+          "end_line": 283,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "dict[str, Any]",
+          "calls": [
+            "LIBRARIES_PATH.read_text",
+            "ensure_data_files",
+            "json.loads",
+            "scan_installed_libraries"
+          ]
+        }
+      ],
+      "dictionary_literals": [
+        {
+          "line": 20,
+          "keys": [
+            "gui_library",
+            "gui_requires_folder",
+            "url_opener"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 40,
+          "keys": [
+            "app",
+            "common",
+            "welcome",
+            "create",
+            "manager",
+            "git",
+            "settings",
+            "requirements",
+            "messages"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 41,
+          "keys": [
+            "title"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 44,
+          "keys": [
+            "cancel",
+            "back",
+            "save",
+            "create",
+            "select",
+            "settings",
+            "make_launcher"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 53,
+          "keys": [
+            "title",
+            "description",
+            "open",
+            "create",
+            "path",
+            "path_placeholder",
+            "selector_title"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 62,
+          "keys": [
+            "title",
+            "parent",
+            "browse",
+            "parent_placeholder",
+            "selector_title",
+            "name",
+            "name_placeholder",
+            "gui",
+            "dependencies",
+            "search_placeholder",
+            "no_dependencies",
+            "no_results",
+            "latest",
+            "creating",
+            "gui_enabled",
+            "gui_disabled"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 80,
+          "keys": [
+            "title",
+            "prepare",
+            "requirements",
+            "run",
+            "compile",
+            "version",
+            "git_repo",
+            "no_git",
+            "main",
+            "no_main",
+            "with_gui",
+            "without_gui",
+            "project_opened",
+            "git_opened",
+            "processing",
+            "action_finished",
+            "action_failed"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 99,
+          "keys": [
+            "title",
+            "open_title",
+            "detected",
+            "not_detected",
+            "update",
+            "save",
+            "upload",
+            "undo",
+            "undo_title",
+            "undo_confirm",
+            "remote",
+            "remote_placeholder",
+            "remote_save",
+            "remote_open",
+            "remote_saved",
+            "remote_missing"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 117,
+          "keys": [
+            "title",
+            "gui_library",
+            "gui_placeholder",
+            "gui_folder",
+            "catalog",
+            "rescan",
+            "scanning",
+            "catalog_updated",
+            "catalog_status",
+            "catalog_now",
+            "url_opener",
+            "url_opener_placeholder",
+            "url_opener_browse",
+            "url_opener_selector"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 133,
+          "keys": [
+            "title",
+            "empty",
+            "count",
+            "environment_missing",
+            "add",
+            "search_placeholder",
+            "install",
+            "remove",
+            "remove_confirm",
+            "custom_hint",
+            "installing",
+            "removing",
+            "installed",
+            "removed"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 149,
+          "keys": [
+            "no_project",
+            "unknown_action",
+            "missing_script",
+            "started",
+            "no_git_repository",
+            "git_tool_missing",
+            "git_interface_started",
+            "git_update_started",
+            "git_save_started",
+            "git_upload_started",
+            "unknown_git_action",
+            "invalid_undo_count",
+            "undo_range",
+            "undo_started",
+            "gui_library_required",
+            "settings_saved",
+            "name_required",
+            "invalid_name",
+            "invalid_parent",
+            "invalid_dependency",
+            "folder_not_empty",
+            "creation_failed",
+            "picker_already_open",
+            "invalid_remote_url",
+            "url_open_failed",
+            "git_command_failed",
+            "launcher_created",
+            "pip_list_failed",
+            "recursive_project_manager"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 211,
+          "keys": [
+            "gui_library",
+            "gui_requires_folder",
+            "url_opener"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 264,
+          "keys": [
+            "updated_at",
+            "python",
+            "libraries"
+          ],
+          "dynamic_keys": false
+        },
+        {
+          "line": 263,
+          "keys": [
+            "name",
+            "version"
+          ],
+          "dynamic_keys": false
+        }
+      ]
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "app/templates.py",
+      "sha256": "b8b4a4f060c6d948f2a54e6fbfbb3e86089d651031253003337febc72ef8bde6",
+      "lines": 71,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "main.py",
+      "sha256": "1372842395b6fe294c483206a5efe5598edbd56542f06d9a15f5af23d6de1ed8",
+      "lines": 132,
+      "imports": [
+        "__future__",
+        "app.actions",
+        "app.api",
+        "app.project",
+        "app.project_worker",
+        "app.settings",
+        "argparse",
+        "ctypes",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "webview"
+      ],
+      "declarations": [
+        {
+          "name": "window_size_percent",
+          "line": 20,
+          "end_line": 29,
+          "kind": "FunctionDef",
+          "parameters": "value: str",
+          "returns": "float",
+          "calls": [
+            "argparse.ArgumentTypeError",
+            "float"
+          ]
+        },
+        {
+          "name": "resource_path",
+          "line": 32,
+          "end_line": 34,
+          "kind": "FunctionDef",
+          "parameters": "relative: str",
+          "returns": "Path",
+          "calls": [
+            "Path",
+            "Path(__file__).resolve",
+            "getattr"
+          ]
+        },
+        {
+          "name": "parser",
+          "line": 37,
+          "end_line": 72,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "argparse.ArgumentParser",
+          "calls": [
+            "actions.add_argument",
+            "argparse.ArgumentParser",
+            "cli.add_argument",
+            "cli.add_mutually_exclusive_group"
+          ]
+        },
+        {
+          "name": "execute_project_action",
+          "line": 75,
+          "end_line": 80,
+          "kind": "FunctionDef",
+          "parameters": "path: str | Path, action: str",
+          "returns": "None",
+          "calls": [
+            "Project.load",
+            "SystemExit",
+            "start_project_action",
+            "str"
+          ]
+        },
+        {
+          "name": "main",
+          "line": 83,
+          "end_line": 128,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "None",
+          "calls": [
+            "Path",
+            "Path(args.worker_setup).resolve",
+            "Path.cwd",
+            "ProjectManagerApi",
+            "SystemExit",
+            "ctypes.windll.user32.GetSystemMetrics",
+            "detect_initial_project",
+            "ensure_data_files",
+            "execute_project_action",
+            "html.replace",
+            "json.dumps",
+            "json.dumps(load_language(), ensure_ascii=False).replace",
+            "load_language",
+            "max",
+            "min",
+            "parser",
+            "parser().parse_args",
+            "resource_path",
+            "resource_path('gui/index.html').read_text",
+            "round",
+            "setup_project",
+            "str",
+            "webview.create_window",
+            "webview.start"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "ProjectManajer",
+      "path": "installer.py",
+      "sha256": "276f0d78bd8988ce621837292eaf0b6d9e8cc7b7ccf1932977845228fe3af57b",
+      "lines": 75,
+      "imports": [
+        "__future__",
+        "ctypes",
+        "os",
+        "pathlib",
+        "shutil",
+        "sys",
+        "winreg"
+      ],
+      "declarations": [
+        {
+          "name": "message",
+          "line": 16,
+          "end_line": 17,
+          "kind": "FunctionDef",
+          "parameters": "text: str, flags: int=64",
+          "returns": "int",
+          "calls": [
+            "ctypes.windll.user32.MessageBoxW"
+          ]
+        },
+        {
+          "name": "add_to_user_path",
+          "line": 20,
+          "end_line": 49,
+          "kind": "FunctionDef",
+          "parameters": "directory: Path",
+          "returns": "None",
+          "calls": [
+            "';'.join",
+            "ctypes.byref",
+            "ctypes.c_ulong",
+            "ctypes.windll.user32.SendMessageTimeoutW",
+            "current.split",
+            "entries.append",
+            "os.path.normcase",
+            "os.path.normpath",
+            "str",
+            "winreg.CreateKey",
+            "winreg.QueryValueEx",
+            "winreg.SetValueEx"
+          ]
+        },
+        {
+          "name": "main",
+          "line": 52,
+          "end_line": 71,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "None",
+          "calls": [
+            "INSTALL_DIR.mkdir",
+            "Path",
+            "add_to_user_path",
+            "message",
+            "shutil.copy2"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/calendar.pt.py",
+      "sha256": "ca49c98044ab836a759adc681971cdb433da4797d9e6b13a3ca1bb76cd0433fa",
+      "lines": 38,
+      "imports": [
+        "datetime"
+      ],
+      "declarations": [
+        {
+          "name": "Calendar",
+          "line": 6,
+          "end_line": 38,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "Calendar.today",
+          "line": 11,
+          "end_line": 12,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "str",
+          "calls": [
+            "datetime.now",
+            "datetime.now().strftime"
+          ]
+        },
+        {
+          "name": "Calendar.now",
+          "line": 15,
+          "end_line": 16,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "str",
+          "calls": [
+            "datetime.now",
+            "datetime.now().isoformat"
+          ]
+        },
+        {
+          "name": "Calendar.validate",
+          "line": 19,
+          "end_line": 24,
+          "kind": "FunctionDef",
+          "parameters": "date_str: str",
+          "returns": "bool",
+          "calls": [
+            "datetime.strptime"
+          ]
+        },
+        {
+          "name": "Calendar.parse",
+          "line": 27,
+          "end_line": 28,
+          "kind": "FunctionDef",
+          "parameters": "date_str: str",
+          "returns": null,
+          "calls": [
+            "datetime.strptime"
+          ]
+        },
+        {
+          "name": "Calendar.compare",
+          "line": 31,
+          "end_line": 38,
+          "kind": "FunctionDef",
+          "parameters": "date1: str, date2: str",
+          "returns": "int",
+          "calls": [
+            "Calendar.parse"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/database.py",
+      "sha256": "41be4ffb407ba4e100f37cf17c76aca6bfeabcd5e885eb8bd507822307fdbc59",
+      "lines": 64,
+      "imports": [
+        "json",
+        "src.elements",
+        "src.error",
+        "src.folders"
+      ],
+      "declarations": [
+        {
+          "name": "DB",
+          "line": 11,
+          "end_line": 64,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "DB.__init__",
+          "line": 13,
+          "end_line": 16,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "self.load"
+          ]
+        },
+        {
+          "name": "DB.load",
+          "line": 18,
+          "end_line": 26,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "Element.from_json",
+            "json.load",
+            "open",
+            "self.file.exists",
+            "self.save"
+          ]
+        },
+        {
+          "name": "DB.save",
+          "line": 28,
+          "end_line": 31,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "json.dump",
+            "open",
+            "x.to_json"
+          ]
+        },
+        {
+          "name": "DB.add",
+          "line": 33,
+          "end_line": 39,
+          "kind": "FunctionDef",
+          "parameters": "self, element",
+          "returns": null,
+          "calls": [
+            "Error",
+            "isinstance",
+            "self.db.append",
+            "self.save"
+          ]
+        },
+        {
+          "name": "DB.remove",
+          "line": 41,
+          "end_line": 48,
+          "kind": "FunctionDef",
+          "parameters": "self, element",
+          "returns": null,
+          "calls": [
+            "Error",
+            "self.db.remove",
+            "self.save"
+          ]
+        },
+        {
+          "name": "DB.search",
+          "line": 50,
+          "end_line": 55,
+          "kind": "FunctionDef",
+          "parameters": "self, attribute: str, value",
+          "returns": null,
+          "calls": [
+            "getattr",
+            "result.append"
+          ]
+        },
+        {
+          "name": "DB.get_by_id",
+          "line": 57,
+          "end_line": 61,
+          "kind": "FunctionDef",
+          "parameters": "self, id: str",
+          "returns": null,
+          "calls": []
+        },
+        {
+          "name": "DB.list",
+          "line": 63,
+          "end_line": 64,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": []
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/elements.py",
+      "sha256": "916000886c0344e53acd71a7721740970660137c080792d5f258e1252ebb1395",
+      "lines": 127,
+      "imports": [
+        "dataclasses",
+        "src.calendar",
+        "src.images",
+        "src.stock"
+      ],
+      "declarations": [
+        {
+          "name": "Specs",
+          "line": 13,
+          "end_line": 47,
+          "kind": "ClassDef",
+          "annotated_fields": [
+            {
+              "name": "pin_count",
+              "type": "int",
+              "default": "0",
+              "line": 15
+            },
+            {
+              "name": "voltage",
+              "type": "float",
+              "default": "0.0",
+              "line": 17
+            },
+            {
+              "name": "voltage_min",
+              "type": "float",
+              "default": "0.0",
+              "line": 18
+            },
+            {
+              "name": "voltage_max",
+              "type": "float",
+              "default": "0.0",
+              "line": 19
+            },
+            {
+              "name": "voltage_power",
+              "type": "float",
+              "default": "0.0",
+              "line": 20
+            },
+            {
+              "name": "voltage_signal",
+              "type": "float",
+              "default": "0.0",
+              "line": 21
+            },
+            {
+              "name": "current_max",
+              "type": "float",
+              "default": "0.0",
+              "line": 22
+            },
+            {
+              "name": "power_max",
+              "type": "float",
+              "default": "0.0",
+              "line": 23
+            },
+            {
+              "name": "cores",
+              "type": "int",
+              "default": "0",
+              "line": 25
+            },
+            {
+              "name": "controller",
+              "type": "str",
+              "default": "''",
+              "line": 26
+            },
+            {
+              "name": "flash_mb",
+              "type": "int",
+              "default": "0",
+              "line": 28
+            },
+            {
+              "name": "ram_mb",
+              "type": "int",
+              "default": "0",
+              "line": 29
+            },
+            {
+              "name": "psram_mb",
+              "type": "int",
+              "default": "0",
+              "line": 30
+            },
+            {
+              "name": "wifi",
+              "type": "bool",
+              "default": "False",
+              "line": 32
+            },
+            {
+              "name": "bluetooth",
+              "type": "bool",
+              "default": "False",
+              "line": 33
+            },
+            {
+              "name": "usb",
+              "type": "bool",
+              "default": "False",
+              "line": 34
+            },
+            {
+              "name": "spi",
+              "type": "int",
+              "default": "0",
+              "line": 36
+            },
+            {
+              "name": "uart",
+              "type": "int",
+              "default": "0",
+              "line": 37
+            },
+            {
+              "name": "i2c",
+              "type": "int",
+              "default": "0",
+              "line": 38
+            },
+            {
+              "name": "can",
+              "type": "int",
+              "default": "0",
+              "line": 39
+            },
+            {
+              "name": "pwm",
+              "type": "int",
+              "default": "0",
+              "line": 40
+            },
+            {
+              "name": "adc",
+              "type": "int",
+              "default": "0",
+              "line": 42
+            },
+            {
+              "name": "adc_resolution",
+              "type": "int",
+              "default": "0",
+              "line": 43
+            },
+            {
+              "name": "resolution",
+              "type": "str",
+              "default": "''",
+              "line": 45
+            },
+            {
+              "name": "interfaces",
+              "type": "list[str]",
+              "default": "None",
+              "line": 47
+            }
+          ]
+        },
+        {
+          "name": "Element",
+          "line": 52,
+          "end_line": 127,
+          "kind": "ClassDef",
+          "annotated_fields": [
+            {
+              "name": "id",
+              "type": "str",
+              "default": null,
+              "line": 56
+            },
+            {
+              "name": "name",
+              "type": "str",
+              "default": null,
+              "line": 57
+            },
+            {
+              "name": "part_number",
+              "type": "str",
+              "default": null,
+              "line": 58
+            },
+            {
+              "name": "supplier",
+              "type": "str",
+              "default": null,
+              "line": 59
+            },
+            {
+              "name": "manufacturer",
+              "type": "str",
+              "default": null,
+              "line": 60
+            },
+            {
+              "name": "lcsc_code",
+              "type": "str",
+              "default": null,
+              "line": 61
+            },
+            {
+              "name": "barcode",
+              "type": "str",
+              "default": null,
+              "line": 62
+            },
+            {
+              "name": "category",
+              "type": "str",
+              "default": null,
+              "line": 66
+            },
+            {
+              "name": "subcategory",
+              "type": "str",
+              "default": null,
+              "line": 67
+            },
+            {
+              "name": "package",
+              "type": "str",
+              "default": null,
+              "line": 68
+            },
+            {
+              "name": "tags",
+              "type": "list[str]",
+              "default": null,
+              "line": 69
+            },
+            {
+              "name": "stock",
+              "type": "Stock",
+              "default": null,
+              "line": 73
+            },
+            {
+              "name": "reserved_stock",
+              "type": "Stock",
+              "default": null,
+              "line": 74
+            },
+            {
+              "name": "minimum_stock",
+              "type": "Stock",
+              "default": null,
+              "line": 75
+            },
+            {
+              "name": "location",
+              "type": "str",
+              "default": null,
+              "line": 76
+            },
+            {
+              "name": "state",
+              "type": "str",
+              "default": null,
+              "line": 77
+            },
+            {
+              "name": "verified",
+              "type": "bool",
+              "default": null,
+              "line": 78
+            },
+            {
+              "name": "purchase_date",
+              "type": "Calendar",
+              "default": null,
+              "line": 82
+            },
+            {
+              "name": "creation_date",
+              "type": "Calendar",
+              "default": null,
+              "line": 83
+            },
+            {
+              "name": "last_update",
+              "type": "Calendar",
+              "default": null,
+              "line": 84
+            },
+            {
+              "name": "last_inventory_check",
+              "type": "Calendar",
+              "default": null,
+              "line": 85
+            },
+            {
+              "name": "purchase_price",
+              "type": "float",
+              "default": null,
+              "line": 89
+            },
+            {
+              "name": "estimated_price",
+              "type": "float",
+              "default": null,
+              "line": 90
+            },
+            {
+              "name": "currency",
+              "type": "str",
+              "default": null,
+              "line": 91
+            },
+            {
+              "name": "url_shop",
+              "type": "str",
+              "default": null,
+              "line": 95
+            },
+            {
+              "name": "url_specs",
+              "type": "str",
+              "default": null,
+              "line": 96
+            },
+            {
+              "name": "images",
+              "type": "Images",
+              "default": null,
+              "line": 100
+            },
+            {
+              "name": "datasheets",
+              "type": "list[str]",
+              "default": null,
+              "line": 101
+            },
+            {
+              "name": "files",
+              "type": "list[str]",
+              "default": null,
+              "line": 102
+            },
+            {
+              "name": "description",
+              "type": "str",
+              "default": null,
+              "line": 106
+            },
+            {
+              "name": "references",
+              "type": "list[str]",
+              "default": null,
+              "line": 107
+            },
+            {
+              "name": "specs",
+              "type": "Specs",
+              "default": null,
+              "line": 111
+            },
+            {
+              "name": "project_use",
+              "type": "bool",
+              "default": null,
+              "line": 115
+            },
+            {
+              "name": "project_stock",
+              "type": "Stock",
+              "default": null,
+              "line": 116
+            },
+            {
+              "name": "project_date",
+              "type": "Calendar",
+              "default": null,
+              "line": 117
+            },
+            {
+              "name": "project_name",
+              "type": "str",
+              "default": null,
+              "line": 118
+            },
+            {
+              "name": "projects",
+              "type": "list[str]",
+              "default": null,
+              "line": 119
+            }
+          ]
+        },
+        {
+          "name": "Element.from_json",
+          "line": 123,
+          "end_line": 124,
+          "kind": "FunctionDef",
+          "parameters": "cls, data: dict",
+          "returns": null,
+          "calls": [
+            "cls"
+          ]
+        },
+        {
+          "name": "Element.to_json",
+          "line": 126,
+          "end_line": 127,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "asdict"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/error.py",
+      "sha256": "0f3cc3778a6d992d9024389b90ffba5f87abd5f6876af6dd800bab658bf79de9",
+      "lines": 13,
+      "imports": [],
+      "declarations": [
+        {
+          "name": "Error",
+          "line": 3,
+          "end_line": 13,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "Error.__init__",
+          "line": 5,
+          "end_line": 7,
+          "kind": "FunctionDef",
+          "parameters": "self, code: int=-1, message: str='Unknown error'",
+          "returns": null,
+          "calls": []
+        },
+        {
+          "name": "Error.__str__",
+          "line": 9,
+          "end_line": 10,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": []
+        },
+        {
+          "name": "Error.__bool__",
+          "line": 12,
+          "end_line": 13,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": []
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/folders.py",
+      "sha256": "231d8c4052b242b64aeb6361418f56132bf52ed5bd76a98eebbe5997593f98c5",
+      "lines": 20,
+      "imports": [
+        "pathlib",
+        "sys"
+      ],
+      "declarations": [
+        {
+          "name": "get_origin",
+          "line": 7,
+          "end_line": 10,
+          "kind": "FunctionDef",
+          "parameters": "",
+          "returns": "Path",
+          "calls": [
+            "Path",
+            "Path.cwd",
+            "__import__",
+            "getattr"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/images.py",
+      "sha256": "dcee193a575eaf4d12038dfabdb6a809f2a52767a7742c759fa39d778e341600",
+      "lines": 8,
+      "imports": [
+        "src.folders"
+      ],
+      "declarations": [
+        {
+          "name": "Image",
+          "line": 6,
+          "end_line": 8,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "Image.__init__",
+          "line": 7,
+          "end_line": 8,
+          "kind": "FunctionDef",
+          "parameters": "self, directory: Folder",
+          "returns": null,
+          "calls": []
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "src/stock.py",
+      "sha256": "73d10720ae4d8c22ecb5e310c5f71fe5064406ea04677f1e5ecfcd317f1c03b5",
+      "lines": 29,
+      "imports": [],
+      "declarations": [
+        {
+          "name": "Stock",
+          "line": 3,
+          "end_line": 29,
+          "kind": "ClassDef",
+          "annotated_fields": []
+        },
+        {
+          "name": "Stock.__init__",
+          "line": 5,
+          "end_line": 7,
+          "kind": "FunctionDef",
+          "parameters": "self, quantity=0",
+          "returns": null,
+          "calls": [
+            "self.set"
+          ]
+        },
+        {
+          "name": "Stock.get",
+          "line": 9,
+          "end_line": 10,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": []
+        },
+        {
+          "name": "Stock.set",
+          "line": 12,
+          "end_line": 16,
+          "kind": "FunctionDef",
+          "parameters": "self, value",
+          "returns": null,
+          "calls": [
+            "ValueError",
+            "int"
+          ]
+        },
+        {
+          "name": "Stock.add",
+          "line": 18,
+          "end_line": 19,
+          "kind": "FunctionDef",
+          "parameters": "self, amount",
+          "returns": null,
+          "calls": [
+            "int"
+          ]
+        },
+        {
+          "name": "Stock.remove",
+          "line": 21,
+          "end_line": 23,
+          "kind": "FunctionDef",
+          "parameters": "self, amount",
+          "returns": null,
+          "calls": [
+            "int",
+            "max"
+          ]
+        },
+        {
+          "name": "Stock.__int__",
+          "line": 25,
+          "end_line": 26,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": []
+        },
+        {
+          "name": "Stock.__str__",
+          "line": 28,
+          "end_line": 29,
+          "kind": "FunctionDef",
+          "parameters": "self",
+          "returns": null,
+          "calls": [
+            "str"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "main.py",
+      "sha256": "9a31937477b561d79ac848436b2622c875d176f55feb04dc58108c09e968d6d3",
+      "lines": 19,
+      "imports": [
+        "src.database",
+        "web",
+        "webview"
+      ],
+      "declarations": [
+        {
+          "name": "al_cargar",
+          "line": 11,
+          "end_line": 13,
+          "kind": "FunctionDef",
+          "parameters": "window",
+          "returns": null,
+          "calls": [
+            "window.evaluate_js",
+            "window.load_css"
+          ]
+        }
+      ],
+      "dictionary_literals": []
+    },
+    {
+      "project": "program",
+      "path": "web.py",
+      "sha256": "7c7f617267c428d21a66c6bacc53863f31ea62441d71dc8592a8dfa7354d6deb",
+      "lines": 35,
+      "imports": [],
+      "declarations": [],
+      "dictionary_literals": []
+    }
+  ]
+}

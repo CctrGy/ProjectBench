@@ -1,0 +1,58 @@
+{
+  "release": "0.1.1",
+  "date": "2026-12-08",
+  "database_schema": 1,
+  "automated": {
+    "pytest_passed": 36,
+    "ruff": "passed",
+    "javascript_syntax": "passed"
+  },
+  "browser": {
+    "isolated_database": true,
+    "runtime_errors_observed": 0,
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "checks": [
+      "Crear proyecto",
+      "Crear parte firmware",
+      "Añadir necesidad por parte",
+      "Crear módulo con especificaciones",
+      "Editar módulo",
+      "Crear ubicación de almacén",
+      "Entrada de 5 unidades",
+      "Traslado de 2 unidades a parte",
+      "Necesidad: 2 necesarias, 2 en uso, 0 pendientes",
+      "Rechazo de traslado de 99 unidades por stock insuficiente",
+      "Reversión confirmada con historial",
+      "Versión revisada y confirmada 0.1.1",
+      "Opciones generales, de conexión, gestión, versiones y técnicas",
+      "Navegación y formularios móviles sin desbordamiento horizontal"
+    ]
+  },
+  "live_application": {
+    "url": "http://127.0.0.1:8765/",
+    "health": "0.1.1",
+    "integrity": true,
+    "projects": 1,
+    "variants": 0,
+    "stock_movements": 0,
+    "test_inventory_added": false,
+    "self_project_version": "0.1.1",
+    "schema_migration_required": false
+  },
+  "backup_before_self_version": "9d7e00f1-32d4-4445-a1d9-f75ce730f579",
+  "limitations": [
+    "Búsquedas sobre registros cargados; últimos 1000 movimientos y eventos en la web",
+    "Traducción completa de formularios pendiente",
+    "Recetas de herramientas/Git, plantillas, importadores heredados y ventana pywebview pendientes",
+    "Adaptación móvil comprobada con viewport; no se ha probado un teléfono físico ni acceso LAN autenticado en esta entrega"
+  ]
+}

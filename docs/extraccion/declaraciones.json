@@ -1,0 +1,2323 @@
+{
+  "scope": "Declaraciones estáticas del código propio seleccionado; revisión semántica pendiente",
+  "declarations": [
+    {
+      "project": "ProjectDock",
+      "file": "gui_launcher.py",
+      "line": 8,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "launcher.py",
+      "line": 8,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "scripts/create_icon.py",
+      "line": 19,
+      "kind": "FunctionDef",
+      "symbol": "box",
+      "signature": "coords, radius, color"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "scripts/smoke_gui.py",
+      "line": 14,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "scripts/smoke_portable.py",
+      "line": 11,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "scripts/smoke_project_dialog.py",
+      "line": 12,
+      "kind": "FunctionDef",
+      "symbol": "descendants",
+      "signature": "widget"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "scripts/smoke_project_dialog.py",
+      "line": 18,
+      "kind": "FunctionDef",
+      "symbol": "button",
+      "signature": "widget, text"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/cli.py",
+      "line": 16,
+      "kind": "FunctionDef",
+      "symbol": "print_json",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/cli.py",
+      "line": 20,
+      "kind": "FunctionDef",
+      "symbol": "delegate",
+      "signature": "root, arguments"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/cli.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "execution_options",
+      "signature": "arguments"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/cli.py",
+      "line": 39,
+      "kind": "FunctionDef",
+      "symbol": "local",
+      "signature": "root: Path, arguments"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/cli.py",
+      "line": 90,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": "argv=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 23,
+      "kind": "FunctionDef",
+      "symbol": "trust_digest",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 40,
+      "kind": "FunctionDef",
+      "symbol": "grant_trust",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 49,
+      "kind": "FunctionDef",
+      "symbol": "require_trust",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 55,
+      "kind": "FunctionDef",
+      "symbol": "project_python",
+      "signature": "root: Path, config: dict"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 66,
+      "kind": "FunctionDef",
+      "symbol": "expand",
+      "signature": "value: str, root: Path, config: dict, environment: dict, profile: dict, secret_values: list[str]"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 106,
+      "kind": "FunctionDef",
+      "symbol": "plan",
+      "signature": "root: Path, action=None, profile_name=None, extra=None, replace_args=False, apply_rules=False"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 238,
+      "kind": "FunctionDef",
+      "symbol": "redact",
+      "signature": "text: str, secrets"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 245,
+      "kind": "FunctionDef",
+      "symbol": "public_plan",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 257,
+      "kind": "FunctionDef",
+      "symbol": "lua_worker",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 275,
+      "kind": "FunctionDef",
+      "symbol": "process_alive",
+      "signature": "pid, created"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 284,
+      "kind": "FunctionDef",
+      "symbol": "terminate_tree",
+      "signature": "pid"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 305,
+      "kind": "FunctionDef",
+      "symbol": "stop",
+      "signature": "root: Path, action=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 314,
+      "kind": "FunctionDef",
+      "symbol": "preflight",
+      "signature": "root, action=None, profile=None, chain=()"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 328,
+      "kind": "FunctionDef",
+      "symbol": "external_terminal",
+      "signature": "root, action=None, profile=None, extra=None, replace_args=False, cancel=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/engine.py",
+      "line": 356,
+      "kind": "FunctionDef",
+      "symbol": "run",
+      "signature": "root: Path, action=None, profile=None, extra=None, replace_args=False, output=print, cancel=None, chain=(), terminal=True"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 21,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.__init__",
+      "signature": "self, window, project=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 137,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.guarded",
+      "signature": "self, function"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 144,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.refresh",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 158,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.update_project_button",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 166,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.project_action",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 172,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.select_project",
+      "signature": "self, _event=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 178,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.display",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 207,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.selected_action",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 213,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.authorize",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 218,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.execute",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 238,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.poll",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 252,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.halt",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 258,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.preview",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 265,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.launcher",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 271,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.open_editor",
+      "signature": "self, _event=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 280,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.save_editor",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 309,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.new_file",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 332,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.edit_recipe",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 341,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.new_recipe",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 357,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.default_action",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 366,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.toggle_tool",
+      "signature": "self, enabled"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 372,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.last_log",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 383,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.catalog_settings",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 390,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.wizard",
+      "signature": "self, edit=False"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 477,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.close",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 486,
+      "kind": "FunctionDef",
+      "symbol": "DockWindow.finish_close",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 20,
+      "kind": "ClassDef",
+      "symbol": "DockWindow",
+      "fields": []
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/gui.py",
+      "line": 493,
+      "kind": "FunctionDef",
+      "symbol": "show",
+      "signature": "project=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/migration.py",
+      "line": 9,
+      "kind": "FunctionDef",
+      "symbol": "preview",
+      "signature": "root"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/processes.py",
+      "line": 8,
+      "kind": "FunctionDef",
+      "symbol": "ProcessTree.__init__",
+      "signature": "self, process"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/processes.py",
+      "line": 42,
+      "kind": "FunctionDef",
+      "symbol": "ProcessTree.terminate",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/processes.py",
+      "line": 54,
+      "kind": "FunctionDef",
+      "symbol": "ProcessTree.close",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/processes.py",
+      "line": 7,
+      "kind": "ClassDef",
+      "symbol": "ProcessTree",
+      "fields": []
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 17,
+      "kind": "FunctionDef",
+      "symbol": "detect",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "load",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 31,
+      "kind": "FunctionDef",
+      "symbol": "recipes",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 42,
+      "kind": "FunctionDef",
+      "symbol": "available_connectors",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 52,
+      "kind": "FunctionDef",
+      "symbol": "save_recipe",
+      "signature": "root: Path, name: str, command: list[str], **options"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 68,
+      "kind": "FunctionDef",
+      "symbol": "enable_tool",
+      "signature": "root: Path, name: str, enabled=True"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 83,
+      "kind": "FunctionDef",
+      "symbol": "initialize",
+      "signature": "root: Path, name=None, languages=None, python=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/project.py",
+      "line": 148,
+      "kind": "FunctionDef",
+      "symbol": "generate_launcher",
+      "signature": "root: Path, source: Path | None=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 13,
+      "kind": "ClassDef",
+      "symbol": "DockError",
+      "fields": []
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 17,
+      "kind": "FunctionDef",
+      "symbol": "read_json",
+      "signature": "path: Path, default=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 28,
+      "kind": "FunctionDef",
+      "symbol": "write_json",
+      "signature": "path: Path, value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 43,
+      "kind": "FunctionDef",
+      "symbol": "lock",
+      "signature": "path: Path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 78,
+      "kind": "FunctionDef",
+      "symbol": "documents",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 86,
+      "kind": "FunctionDef",
+      "symbol": "settings_path",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 91,
+      "kind": "FunctionDef",
+      "symbol": "catalog_path",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 101,
+      "kind": "FunctionDef",
+      "symbol": "catalog",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 107,
+      "kind": "FunctionDef",
+      "symbol": "validate_catalog",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 115,
+      "kind": "FunctionDef",
+      "symbol": "register",
+      "signature": "root: Path, config: dict"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 130,
+      "kind": "FunctionDef",
+      "symbol": "resolve_project",
+      "signature": "value: str"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 143,
+      "kind": "FunctionDef",
+      "symbol": "change_catalog",
+      "signature": "destination: Path, copy_current=False"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/storage.py",
+      "line": 161,
+      "kind": "FunctionDef",
+      "symbol": "new_id",
+      "signature": ""
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/tui.py",
+      "line": 8,
+      "kind": "FunctionDef",
+      "symbol": "show",
+      "signature": "root=None"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 10,
+      "kind": "FunctionDef",
+      "symbol": "mapping",
+      "signature": "value, label"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 16,
+      "kind": "FunctionDef",
+      "symbol": "strings",
+      "signature": "value, label, nonempty=False"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 21,
+      "kind": "FunctionDef",
+      "symbol": "name",
+      "signature": "value, label, allow_empty=False"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 28,
+      "kind": "FunctionDef",
+      "symbol": "environment",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 37,
+      "kind": "FunctionDef",
+      "symbol": "tools",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 50,
+      "kind": "FunctionDef",
+      "symbol": "project",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 71,
+      "kind": "FunctionDef",
+      "symbol": "recipe",
+      "signature": "value, fallback=''"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 122,
+      "kind": "FunctionDef",
+      "symbol": "profile",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "src/projectdock/validation.py",
+      "line": 135,
+      "kind": "FunctionDef",
+      "symbol": "connector",
+      "signature": "value"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/conftest.py",
+      "line": 9,
+      "kind": "FunctionDef",
+      "symbol": "project",
+      "signature": "tmp_path, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_cli.py",
+      "line": 7,
+      "kind": "FunctionDef",
+      "symbol": "test_cli_full_flow",
+      "signature": "tmp_path, monkeypatch, capsys"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_cli.py",
+      "line": 23,
+      "kind": "FunctionDef",
+      "symbol": "test_cli_passthrough",
+      "signature": "tmp_path, monkeypatch, capsys"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_compatibility.py",
+      "line": 14,
+      "kind": "FunctionDef",
+      "symbol": "test_explicit_python_and_managed_environment_do_not_change_selection",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_compatibility.py",
+      "line": 25,
+      "kind": "FunctionDef",
+      "symbol": "test_inherited_output_is_not_captured_or_logged",
+      "signature": "project, capfd"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_compatibility.py",
+      "line": 35,
+      "kind": "FunctionDef",
+      "symbol": "test_inherited_process_timeout",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_compatibility.py",
+      "line": 41,
+      "kind": "FunctionDef",
+      "symbol": "test_shared_resource_blocks_different_actions",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_compatibility.py",
+      "line": 63,
+      "kind": "FunctionDef",
+      "symbol": "test_lanctl_initialization_and_read_only_preview",
+      "signature": "tmp_path, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 17,
+      "kind": "FunctionDef",
+      "symbol": "project",
+      "signature": "tmp_path, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "test_registration_is_idempotent",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 35,
+      "kind": "FunctionDef",
+      "symbol": "test_copy_has_own_instance",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 43,
+      "kind": "FunctionDef",
+      "symbol": "test_detect_multiple_languages",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 49,
+      "kind": "FunctionDef",
+      "symbol": "test_unknown_project_never_falls_back",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 54,
+      "kind": "FunctionDef",
+      "symbol": "test_custom_start_becomes_default",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 63,
+      "kind": "FunctionDef",
+      "symbol": "test_profile_args_and_replacement",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 73,
+      "kind": "FunctionDef",
+      "symbol": "test_trust_and_changes",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 86,
+      "kind": "FunctionDef",
+      "symbol": "test_tool_scope_and_disable",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 96,
+      "kind": "FunctionDef",
+      "symbol": "test_timeout_records_failure",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 105,
+      "kind": "FunctionDef",
+      "symbol": "test_cancellation",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 115,
+      "kind": "FunctionDef",
+      "symbol": "test_groups_and_cycles",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 125,
+      "kind": "FunctionDef",
+      "symbol": "test_secrets_not_logged_or_in_plan",
+      "signature": "project, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 136,
+      "kind": "FunctionDef",
+      "symbol": "test_typed_options_conflict",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 144,
+      "kind": "FunctionDef",
+      "symbol": "test_lua_rule",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 154,
+      "kind": "FunctionDef",
+      "symbol": "test_typed_cli_option_overrides_without_duplication",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 164,
+      "kind": "FunctionDef",
+      "symbol": "test_parallel_failure_cancels_other_processes",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 174,
+      "kind": "FunctionDef",
+      "symbol": "test_lua_has_no_os_access",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 182,
+      "kind": "FunctionDef",
+      "symbol": "test_lua_timeout",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 190,
+      "kind": "FunctionDef",
+      "symbol": "test_catalog_copy_keeps_original",
+      "signature": "project, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_core.py",
+      "line": 202,
+      "kind": "FunctionDef",
+      "symbol": "test_cmd_paths_with_spaces",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_installer.py",
+      "line": 10,
+      "kind": "FunctionDef",
+      "symbol": "test_remote_installer_validates_before_execution",
+      "signature": "mode"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 21,
+      "kind": "FunctionDef",
+      "symbol": "test_bad_recipe_is_rejected_before_execution",
+      "signature": "project, payload"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "test_bad_profile_is_diagnostic",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 33,
+      "kind": "FunctionDef",
+      "symbol": "test_broken_catalog_is_diagnostic",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 39,
+      "kind": "FunctionDef",
+      "symbol": "test_env_catalog_override_is_not_silently_ignored",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 44,
+      "kind": "FunctionDef",
+      "symbol": "test_moved_project_reuses_registry_entry",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 54,
+      "kind": "FunctionDef",
+      "symbol": "test_eof_does_not_disable_timeout",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 63,
+      "kind": "FunctionDef",
+      "symbol": "test_cancelled_group_does_not_start_anything",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 73,
+      "kind": "FunctionDef",
+      "symbol": "test_missing_group_step_has_no_partial_effects",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 83,
+      "kind": "FunctionDef",
+      "symbol": "test_secret_with_json_escapes_is_redacted",
+      "signature": "project, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 91,
+      "kind": "FunctionDef",
+      "symbol": "test_log_is_byte_limited_and_valid_utf8",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 104,
+      "kind": "FunctionDef",
+      "symbol": "test_secret_crossing_reader_boundary_is_hidden",
+      "signature": "project, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 116,
+      "kind": "FunctionDef",
+      "symbol": "test_callback_error_records_failure",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 126,
+      "kind": "FunctionDef",
+      "symbol": "fake_distribution",
+      "signature": "tmp_path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 136,
+      "kind": "FunctionDef",
+      "symbol": "test_launcher_copy_failure_preserves_working_runtime",
+      "signature": "project, tmp_path, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 153,
+      "kind": "FunctionDef",
+      "symbol": "test_launcher_rolls_back_metadata_failure",
+      "signature": "project, tmp_path, monkeypatch"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 174,
+      "kind": "FunctionDef",
+      "symbol": "test_launcher_does_not_replace_unknown_binary",
+      "signature": "project, tmp_path"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 182,
+      "kind": "FunctionDef",
+      "symbol": "test_json_nan_rejected",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectDock",
+      "file": "tests/test_regressions.py",
+      "line": 189,
+      "kind": "FunctionDef",
+      "symbol": "test_invalid_editor_project_can_be_validated_without_writing",
+      "signature": "project"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/actions.py",
+      "line": 12,
+      "kind": "FunctionDef",
+      "symbol": "hidden_process",
+      "signature": "command: list[str], cwd: Path"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/actions.py",
+      "line": 23,
+      "kind": "FunctionDef",
+      "symbol": "python_launcher",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/actions.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "venv_python",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/actions.py",
+      "line": 33,
+      "kind": "FunctionDef",
+      "symbol": "project_command",
+      "signature": "root: Path, action: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/actions.py",
+      "line": 68,
+      "kind": "FunctionDef",
+      "symbol": "start_project_action",
+      "signature": "root: Path, action: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 26,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.__init__",
+      "signature": "self, initial_project: Project | None"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 34,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._ok",
+      "signature": "**values: Any"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 38,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._error",
+      "signature": "message: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 41,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.initial_state",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 46,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.choose_parent_folder",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 49,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.open_project",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 52,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.choose_url_opener",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 82,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.open_project_path",
+      "signature": "self, path: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 89,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._start_folder_picker",
+      "signature": "self, mode: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 127,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.poll_folder_picker",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 154,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.create_project",
+      "signature": "self, parent: str, name: str, include_gui: bool, include_cmd: bool, dependencies: list[dict[str, str] | str]"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 170,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.make_launcher",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 199,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.run_action",
+      "signature": "self, action: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 218,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._is_project_manager_source",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 231,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.action_status",
+      "signature": "self, token: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 241,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.open_tohub",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 256,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.git_action",
+      "signature": "self, action: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 298,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.undo_commits",
+      "signature": "self, count: int"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 327,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.git_remote",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 367,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.set_git_remote",
+      "signature": "self, remote: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 405,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._github_web_url",
+      "signature": "remote: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 417,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.open_git_url",
+      "signature": "self, url: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 438,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.requirements",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 475,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.install_requirement",
+      "signature": "self, package: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 496,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.uninstall_requirement",
+      "signature": "self, package: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 517,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._add_requirement_line",
+      "signature": "self, package: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 528,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi._remove_requirement_line",
+      "signature": "self, package: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 539,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.library_catalog",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 542,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.refresh_libraries",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 548,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.get_options",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 551,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.get_language",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 554,
+      "kind": "FunctionDef",
+      "symbol": "ProjectManagerApi.update_options",
+      "signature": "self, gui_library: str, gui_requires_folder: bool, url_opener: str=''"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/api.py",
+      "line": 25,
+      "kind": "ClassDef",
+      "symbol": "ProjectManagerApi",
+      "fields": []
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 21,
+      "kind": "FunctionDef",
+      "symbol": "Project.load",
+      "signature": "cls, path: str | Path"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 38,
+      "kind": "FunctionDef",
+      "symbol": "Project.command_path",
+      "signature": "self, name: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 44,
+      "kind": "FunctionDef",
+      "symbol": "Project.has_git",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 47,
+      "kind": "FunctionDef",
+      "symbol": "Project.to_dict",
+      "signature": "self"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 13,
+      "kind": "ClassDef",
+      "symbol": "Project",
+      "fields": [
+        {
+          "name": "root",
+          "type": "Path",
+          "default": null,
+          "line": 14
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "default": null,
+          "line": 15
+        },
+        {
+          "name": "version",
+          "type": "int",
+          "default": "1",
+          "line": 16
+        },
+        {
+          "name": "gui",
+          "type": "bool",
+          "default": "False",
+          "line": 17
+        },
+        {
+          "name": "dependencies",
+          "type": "list[str]",
+          "default": "field(default_factory=list)",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project.py",
+      "line": 62,
+      "kind": "FunctionDef",
+      "symbol": "detect_initial_project",
+      "signature": "requested: str | None=None"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project_worker.py",
+      "line": 10,
+      "kind": "FunctionDef",
+      "symbol": "setup",
+      "signature": "root: Path"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/project_worker.py",
+      "line": 37,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/scaffolder.py",
+      "line": 12,
+      "kind": "ClassDef",
+      "symbol": "ProjectCreationError",
+      "fields": []
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/scaffolder.py",
+      "line": 16,
+      "kind": "FunctionDef",
+      "symbol": "create_project",
+      "signature": "parent: str, name: str, include_gui: bool, include_cmd: bool, dependencies: list[dict[str, str] | str]"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "application_root",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 183,
+      "kind": "FunctionDef",
+      "symbol": "ensure_data_files",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 200,
+      "kind": "FunctionDef",
+      "symbol": "load_options",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 209,
+      "kind": "FunctionDef",
+      "symbol": "save_options",
+      "signature": "options: dict[str, Any]"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 229,
+      "kind": "FunctionDef",
+      "symbol": "load_main_template",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 234,
+      "kind": "FunctionDef",
+      "symbol": "load_language",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 243,
+      "kind": "FunctionDef",
+      "symbol": "text",
+      "signature": "key: str, **values: Any"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 255,
+      "kind": "FunctionDef",
+      "symbol": "scan_installed_libraries",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "app/settings.py",
+      "line": 278,
+      "kind": "FunctionDef",
+      "symbol": "load_libraries",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "installer.py",
+      "line": 16,
+      "kind": "FunctionDef",
+      "symbol": "message",
+      "signature": "text: str, flags: int=64"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "installer.py",
+      "line": 20,
+      "kind": "FunctionDef",
+      "symbol": "add_to_user_path",
+      "signature": "directory: Path"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "installer.py",
+      "line": 52,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "main.py",
+      "line": 20,
+      "kind": "FunctionDef",
+      "symbol": "window_size_percent",
+      "signature": "value: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "main.py",
+      "line": 32,
+      "kind": "FunctionDef",
+      "symbol": "resource_path",
+      "signature": "relative: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "main.py",
+      "line": 37,
+      "kind": "FunctionDef",
+      "symbol": "parser",
+      "signature": ""
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "main.py",
+      "line": 75,
+      "kind": "FunctionDef",
+      "symbol": "execute_project_action",
+      "signature": "path: str | Path, action: str"
+    },
+    {
+      "project": "ProjectManajer",
+      "file": "main.py",
+      "line": 83,
+      "kind": "FunctionDef",
+      "symbol": "main",
+      "signature": ""
+    },
+    {
+      "project": "program",
+      "file": "main.py",
+      "line": 11,
+      "kind": "FunctionDef",
+      "symbol": "al_cargar",
+      "signature": "window"
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 11,
+      "kind": "FunctionDef",
+      "symbol": "Calendar.today",
+      "signature": ""
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 15,
+      "kind": "FunctionDef",
+      "symbol": "Calendar.now",
+      "signature": ""
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 19,
+      "kind": "FunctionDef",
+      "symbol": "Calendar.validate",
+      "signature": "date_str: str"
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 27,
+      "kind": "FunctionDef",
+      "symbol": "Calendar.parse",
+      "signature": "date_str: str"
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 31,
+      "kind": "FunctionDef",
+      "symbol": "Calendar.compare",
+      "signature": "date1: str, date2: str"
+    },
+    {
+      "project": "program",
+      "file": "src/calendar.pt.py",
+      "line": 6,
+      "kind": "ClassDef",
+      "symbol": "Calendar",
+      "fields": []
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 13,
+      "kind": "FunctionDef",
+      "symbol": "DB.__init__",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 18,
+      "kind": "FunctionDef",
+      "symbol": "DB.load",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 28,
+      "kind": "FunctionDef",
+      "symbol": "DB.save",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 33,
+      "kind": "FunctionDef",
+      "symbol": "DB.add",
+      "signature": "self, element"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 41,
+      "kind": "FunctionDef",
+      "symbol": "DB.remove",
+      "signature": "self, element"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 50,
+      "kind": "FunctionDef",
+      "symbol": "DB.search",
+      "signature": "self, attribute: str, value"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 57,
+      "kind": "FunctionDef",
+      "symbol": "DB.get_by_id",
+      "signature": "self, id: str"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 63,
+      "kind": "FunctionDef",
+      "symbol": "DB.list",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/database.py",
+      "line": 11,
+      "kind": "ClassDef",
+      "symbol": "DB",
+      "fields": []
+    },
+    {
+      "project": "program",
+      "file": "src/elements.py",
+      "line": 13,
+      "kind": "ClassDef",
+      "symbol": "Specs",
+      "fields": [
+        {
+          "name": "pin_count",
+          "type": "int",
+          "default": "0",
+          "line": 15
+        },
+        {
+          "name": "voltage",
+          "type": "float",
+          "default": "0.0",
+          "line": 17
+        },
+        {
+          "name": "voltage_min",
+          "type": "float",
+          "default": "0.0",
+          "line": 18
+        },
+        {
+          "name": "voltage_max",
+          "type": "float",
+          "default": "0.0",
+          "line": 19
+        },
+        {
+          "name": "voltage_power",
+          "type": "float",
+          "default": "0.0",
+          "line": 20
+        },
+        {
+          "name": "voltage_signal",
+          "type": "float",
+          "default": "0.0",
+          "line": 21
+        },
+        {
+          "name": "current_max",
+          "type": "float",
+          "default": "0.0",
+          "line": 22
+        },
+        {
+          "name": "power_max",
+          "type": "float",
+          "default": "0.0",
+          "line": 23
+        },
+        {
+          "name": "cores",
+          "type": "int",
+          "default": "0",
+          "line": 25
+        },
+        {
+          "name": "controller",
+          "type": "str",
+          "default": "''",
+          "line": 26
+        },
+        {
+          "name": "flash_mb",
+          "type": "int",
+          "default": "0",
+          "line": 28
+        },
+        {
+          "name": "ram_mb",
+          "type": "int",
+          "default": "0",
+          "line": 29
+        },
+        {
+          "name": "psram_mb",
+          "type": "int",
+          "default": "0",
+          "line": 30
+        },
+        {
+          "name": "wifi",
+          "type": "bool",
+          "default": "False",
+          "line": 32
+        },
+        {
+          "name": "bluetooth",
+          "type": "bool",
+          "default": "False",
+          "line": 33
+        },
+        {
+          "name": "usb",
+          "type": "bool",
+          "default": "False",
+          "line": 34
+        },
+        {
+          "name": "spi",
+          "type": "int",
+          "default": "0",
+          "line": 36
+        },
+        {
+          "name": "uart",
+          "type": "int",
+          "default": "0",
+          "line": 37
+        },
+        {
+          "name": "i2c",
+          "type": "int",
+          "default": "0",
+          "line": 38
+        },
+        {
+          "name": "can",
+          "type": "int",
+          "default": "0",
+          "line": 39
+        },
+        {
+          "name": "pwm",
+          "type": "int",
+          "default": "0",
+          "line": 40
+        },
+        {
+          "name": "adc",
+          "type": "int",
+          "default": "0",
+          "line": 42
+        },
+        {
+          "name": "adc_resolution",
+          "type": "int",
+          "default": "0",
+          "line": 43
+        },
+        {
+          "name": "resolution",
+          "type": "str",
+          "default": "''",
+          "line": 45
+        },
+        {
+          "name": "interfaces",
+          "type": "list[str]",
+          "default": "None",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "project": "program",
+      "file": "src/elements.py",
+      "line": 123,
+      "kind": "FunctionDef",
+      "symbol": "Element.from_json",
+      "signature": "cls, data: dict"
+    },
+    {
+      "project": "program",
+      "file": "src/elements.py",
+      "line": 126,
+      "kind": "FunctionDef",
+      "symbol": "Element.to_json",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/elements.py",
+      "line": 52,
+      "kind": "ClassDef",
+      "symbol": "Element",
+      "fields": [
+        {
+          "name": "id",
+          "type": "str",
+          "default": null,
+          "line": 56
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "default": null,
+          "line": 57
+        },
+        {
+          "name": "part_number",
+          "type": "str",
+          "default": null,
+          "line": 58
+        },
+        {
+          "name": "supplier",
+          "type": "str",
+          "default": null,
+          "line": 59
+        },
+        {
+          "name": "manufacturer",
+          "type": "str",
+          "default": null,
+          "line": 60
+        },
+        {
+          "name": "lcsc_code",
+          "type": "str",
+          "default": null,
+          "line": 61
+        },
+        {
+          "name": "barcode",
+          "type": "str",
+          "default": null,
+          "line": 62
+        },
+        {
+          "name": "category",
+          "type": "str",
+          "default": null,
+          "line": 66
+        },
+        {
+          "name": "subcategory",
+          "type": "str",
+          "default": null,
+          "line": 67
+        },
+        {
+          "name": "package",
+          "type": "str",
+          "default": null,
+          "line": 68
+        },
+        {
+          "name": "tags",
+          "type": "list[str]",
+          "default": null,
+          "line": 69
+        },
+        {
+          "name": "stock",
+          "type": "Stock",
+          "default": null,
+          "line": 73
+        },
+        {
+          "name": "reserved_stock",
+          "type": "Stock",
+          "default": null,
+          "line": 74
+        },
+        {
+          "name": "minimum_stock",
+          "type": "Stock",
+          "default": null,
+          "line": 75
+        },
+        {
+          "name": "location",
+          "type": "str",
+          "default": null,
+          "line": 76
+        },
+        {
+          "name": "state",
+          "type": "str",
+          "default": null,
+          "line": 77
+        },
+        {
+          "name": "verified",
+          "type": "bool",
+          "default": null,
+          "line": 78
+        },
+        {
+          "name": "purchase_date",
+          "type": "Calendar",
+          "default": null,
+          "line": 82
+        },
+        {
+          "name": "creation_date",
+          "type": "Calendar",
+          "default": null,
+          "line": 83
+        },
+        {
+          "name": "last_update",
+          "type": "Calendar",
+          "default": null,
+          "line": 84
+        },
+        {
+          "name": "last_inventory_check",
+          "type": "Calendar",
+          "default": null,
+          "line": 85
+        },
+        {
+          "name": "purchase_price",
+          "type": "float",
+          "default": null,
+          "line": 89
+        },
+        {
+          "name": "estimated_price",
+          "type": "float",
+          "default": null,
+          "line": 90
+        },
+        {
+          "name": "currency",
+          "type": "str",
+          "default": null,
+          "line": 91
+        },
+        {
+          "name": "url_shop",
+          "type": "str",
+          "default": null,
+          "line": 95
+        },
+        {
+          "name": "url_specs",
+          "type": "str",
+          "default": null,
+          "line": 96
+        },
+        {
+          "name": "images",
+          "type": "Images",
+          "default": null,
+          "line": 100
+        },
+        {
+          "name": "datasheets",
+          "type": "list[str]",
+          "default": null,
+          "line": 101
+        },
+        {
+          "name": "files",
+          "type": "list[str]",
+          "default": null,
+          "line": 102
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "default": null,
+          "line": 106
+        },
+        {
+          "name": "references",
+          "type": "list[str]",
+          "default": null,
+          "line": 107
+        },
+        {
+          "name": "specs",
+          "type": "Specs",
+          "default": null,
+          "line": 111
+        },
+        {
+          "name": "project_use",
+          "type": "bool",
+          "default": null,
+          "line": 115
+        },
+        {
+          "name": "project_stock",
+          "type": "Stock",
+          "default": null,
+          "line": 116
+        },
+        {
+          "name": "project_date",
+          "type": "Calendar",
+          "default": null,
+          "line": 117
+        },
+        {
+          "name": "project_name",
+          "type": "str",
+          "default": null,
+          "line": 118
+        },
+        {
+          "name": "projects",
+          "type": "list[str]",
+          "default": null,
+          "line": 119
+        }
+      ]
+    },
+    {
+      "project": "program",
+      "file": "src/error.py",
+      "line": 5,
+      "kind": "FunctionDef",
+      "symbol": "Error.__init__",
+      "signature": "self, code: int=-1, message: str='Unknown error'"
+    },
+    {
+      "project": "program",
+      "file": "src/error.py",
+      "line": 9,
+      "kind": "FunctionDef",
+      "symbol": "Error.__str__",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/error.py",
+      "line": 12,
+      "kind": "FunctionDef",
+      "symbol": "Error.__bool__",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/error.py",
+      "line": 3,
+      "kind": "ClassDef",
+      "symbol": "Error",
+      "fields": []
+    },
+    {
+      "project": "program",
+      "file": "src/folders.py",
+      "line": 7,
+      "kind": "FunctionDef",
+      "symbol": "get_origin",
+      "signature": ""
+    },
+    {
+      "project": "program",
+      "file": "src/images.py",
+      "line": 7,
+      "kind": "FunctionDef",
+      "symbol": "Image.__init__",
+      "signature": "self, directory: Folder"
+    },
+    {
+      "project": "program",
+      "file": "src/images.py",
+      "line": 6,
+      "kind": "ClassDef",
+      "symbol": "Image",
+      "fields": []
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 5,
+      "kind": "FunctionDef",
+      "symbol": "Stock.__init__",
+      "signature": "self, quantity=0"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 9,
+      "kind": "FunctionDef",
+      "symbol": "Stock.get",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 12,
+      "kind": "FunctionDef",
+      "symbol": "Stock.set",
+      "signature": "self, value"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 18,
+      "kind": "FunctionDef",
+      "symbol": "Stock.add",
+      "signature": "self, amount"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 21,
+      "kind": "FunctionDef",
+      "symbol": "Stock.remove",
+      "signature": "self, amount"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 25,
+      "kind": "FunctionDef",
+      "symbol": "Stock.__int__",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 28,
+      "kind": "FunctionDef",
+      "symbol": "Stock.__str__",
+      "signature": "self"
+    },
+    {
+      "project": "program",
+      "file": "src/stock.py",
+      "line": 3,
+      "kind": "ClassDef",
+      "symbol": "Stock",
+      "fields": []
+    }
+  ],
+  "parse_errors": []
+}

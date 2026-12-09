@@ -1,0 +1,39 @@
+{
+  "format": "projectbench.project",
+  "schema": 1,
+  "id": "1ef3736d-9a9d-4eaa-80b3-10607fc1934b",
+  "name": "ProjectBench",
+  "kind": "software",
+  "content_types": [
+    "web",
+    "service"
+  ],
+  "classification": {
+    "domains": [
+      "software"
+    ],
+    "deliverables": [
+      "web",
+      "service"
+    ],
+    "languages": [
+      "Python",
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ]
+  },
+  "status": "active",
+  "description": "",
+  "version": {
+    "a": 0,
+    "b": 1,
+    "c": 1
+  },
+  "parts": [],
+  "automation": {
+    "profiles": {},
+    "recipes": []
+  },
+  "version_sources": []
+}

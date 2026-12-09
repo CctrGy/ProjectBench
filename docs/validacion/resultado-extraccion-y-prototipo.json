@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-08",
+  "extraction": {
+    "formats": 30,
+    "utility_groups": 29,
+    "production_files": 35,
+    "declarations": 202,
+    "source_references_and_hashes": "verified",
+    "original_code_executed": false
+  },
+  "prototype": {
+    "http_checks": "passed",
+    "javascript_syntax": "passed",
+    "browser_desktop": "connected, version saved",
+    "browser_mobile": "compact, 375 CSS pixels without horizontal overflow",
+    "physical_mobile_or_lan": "not tested",
+    "storage": "memory only"
+  }
+}

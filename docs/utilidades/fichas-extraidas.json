@@ -1,0 +1,862 @@
+{
+  "status": "contracts_observed_and_reuse_proposed",
+  "groups": [
+    {
+      "id": "U01",
+      "project": "ProjectDock",
+      "title": "JSON y bloqueo",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "read_json",
+          "line": 17
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "write_json",
+          "line": 28
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "lock",
+          "line": 43
+        }
+      ],
+      "inputs": "Path y valor/default",
+      "outputs": "Objeto JSON; escritura sin retorno; context manager",
+      "effects": "Lectura, mkdir, temporal, fsync, replace y bloqueo OS hasta 10 s",
+      "errors": "DockError por JSON inválido/no finito, I/O u ocupado",
+      "dependencies": "stdlib; msvcrt/fcntl",
+      "proposed_reuse": "Adaptar a configuración/importación; SQLite será dueño de los registros del taller."
+    },
+    {
+      "id": "U02",
+      "project": "ProjectDock",
+      "title": "Catálogo e identidad",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "documents",
+          "line": 78
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "settings_path",
+          "line": 86
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "catalog_path",
+          "line": 91
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "catalog",
+          "line": 101
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "validate_catalog",
+          "line": 107
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "register",
+          "line": 115
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "resolve_project",
+          "line": 130
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "change_catalog",
+          "line": 143
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "new_id",
+          "line": 161
+        }
+      ],
+      "inputs": "Rutas, configuración e identificador/nombre",
+      "outputs": "Catálogo/Path/UUID; registro por ruta o instance_id movida",
+      "effects": "Lee entorno y settings; escribe catálogo/settings bajo bloqueo de catálogo",
+      "errors": "No encontrado, ambiguo, desconectado, catálogo inválido, destino existente",
+      "dependencies": "stdlib Windows shell32 y JSON",
+      "proposed_reuse": "Adaptar IDs y resolución a repositorios SQLite; conservar importador de catálogo."
+    },
+    {
+      "id": "U03",
+      "project": "ProjectDock",
+      "title": "Validación",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "mapping",
+          "line": 10
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "strings",
+          "line": 16
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "name",
+          "line": 21
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "environment",
+          "line": 28
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "tools",
+          "line": 37
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "project",
+          "line": 50
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "recipe",
+          "line": 71
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "profile",
+          "line": 122
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "connector",
+          "line": 135
+        }
+      ],
+      "inputs": "Valores Python deserializados",
+      "outputs": "Mismo objeto en validadores compuestos; helpers sin retorno",
+      "effects": "Sin escritura ni procesos",
+      "errors": "DockError de formato, nombres, opciones, conflictos o versión",
+      "dependencies": "re, math, DockError",
+      "proposed_reuse": "Reutilizar reglas tras revisión; separar formato heredado y nuevo contrato versionado."
+    },
+    {
+      "id": "U04",
+      "project": "ProjectDock",
+      "title": "Registro y recetas",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "detect",
+          "line": 17
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "load",
+          "line": 27
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "recipes",
+          "line": 31
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "available_connectors",
+          "line": 42
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "save_recipe",
+          "line": 52
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "enable_tool",
+          "line": 68
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "initialize",
+          "line": 83
+        }
+      ],
+      "inputs": "Carpeta, metadatos, receta/herramienta",
+      "outputs": "Lenguajes, manifiesto, diccionarios; registro conservando existentes",
+      "effects": "Crea .project, recetas, perfiles y catálogo; detección no ejecuta",
+      "errors": "Carpeta inválida, receta duplicada, herramienta incompatible, configuración inválida",
+      "dependencies": "storage, validation, conectores",
+      "proposed_reuse": "Adaptar por parte de proyecto. Separar heurísticas y caso LANCTL de la lógica común."
+    },
+    {
+      "id": "U05",
+      "project": "ProjectDock",
+      "title": "Distribución de lanzador",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "generate_launcher",
+          "line": 148
+        }
+      ],
+      "inputs": "Raíz y distribución portable de origen",
+      "outputs": "Path de run.exe",
+      "effects": "Copia runtime; staging, hash y rollback; usa bloqueos y consulta procesos",
+      "errors": "Binarios ausentes, archivo ajeno/cambiado, ejecución activa, I/O",
+      "dependencies": "shutil, tempfile, hashlib, psutil vía engine",
+      "proposed_reuse": "Conservar el patrón de actualización; decidir si un lanzador a servidor sustituye runtime por proyecto."
+    },
+    {
+      "id": "U06",
+      "project": "ProjectDock",
+      "title": "Confianza local",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "trust_digest",
+          "line": 23
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "grant_trust",
+          "line": 40
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "require_trust",
+          "line": 49
+        }
+      ],
+      "inputs": "Raíz del proyecto",
+      "outputs": "Hash o comprobación de autorización",
+      "effects": "Lee configuraciones; grant escribe trust.json bajo bloqueo",
+      "errors": "Configuración nueva/modificada o error I/O",
+      "dependencies": "hashlib, JSON, storage",
+      "proposed_reuse": "Adaptar a confirmación del plan; no usar como autenticación de red."
+    },
+    {
+      "id": "U07",
+      "project": "ProjectDock",
+      "title": "Planificación y resolución",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "project_python",
+          "line": 55
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "expand",
+          "line": 66
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "preflight",
+          "line": 314
+        }
+      ],
+      "inputs": "Raíz, acción, perfil, extra args y políticas",
+      "outputs": "Plan interno hoja/grupo; preflight sin retorno",
+      "effects": "Lee configs, entorno y ejecutables; Lua solo si se pide y autoriza",
+      "errors": "Herramienta/entorno ausente, ciclos, tipos/opciones/rutas inválidos",
+      "dependencies": "project, validation, shutil, subprocess para Lua",
+      "proposed_reuse": "Base preferente del motor; separar resolver plan, efectos opcionales y respuesta pública."
+    },
+    {
+      "id": "U08",
+      "project": "ProjectDock",
+      "title": "Redacción de datos",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "redact",
+          "line": 238
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "public_plan",
+          "line": 245
+        }
+      ],
+      "inputs": "Texto/plan y valores de secretos",
+      "outputs": "Texto/plan público filtrado",
+      "effects": "Transformación en memoria",
+      "errors": "No captura transformaciones de secretos desconocidas",
+      "dependencies": "stdlib",
+      "proposed_reuse": "Adaptar para logs/API; nunca devolver environment ni secrets internos."
+    },
+    {
+      "id": "U09",
+      "project": "ProjectDock",
+      "title": "Worker de reglas",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "lua_worker",
+          "line": 257
+        }
+      ],
+      "inputs": "JSON stdin con source y context",
+      "outputs": "JSON stdout de argumentos",
+      "effects": "Ejecuta Lua en subproceso limitado por el padre",
+      "errors": "Error de regla/tipo o timeout manejado por padre",
+      "dependencies": "lupa.lua54",
+      "proposed_reuse": "Conservar como función en evolución; revisar límites antes de habilitar en servicio web."
+    },
+    {
+      "id": "U10",
+      "project": "ProjectDock",
+      "title": "Ciclo de ejecución",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "process_alive",
+          "line": 275
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "terminate_tree",
+          "line": 284
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "stop",
+          "line": 305
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "external_terminal",
+          "line": 328
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "run",
+          "line": 356
+        }
+      ],
+      "inputs": "Plan/receta, callbacks, cancel Event y recursos",
+      "outputs": "Código de salida y registros",
+      "effects": "Procesos, logs/state, cancelación, timeout y retención",
+      "errors": "DockError, proceso ausente, conflictos de recurso/instancia",
+      "dependencies": "psutil, ProcessTree, threads, subprocess",
+      "proposed_reuse": "Adaptar para supervisor del servicio; cerrar navegador no debe equivaler automáticamente a cerrar tareas."
+    },
+    {
+      "id": "U11",
+      "project": "ProjectDock",
+      "title": "Árbol de procesos",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/processes.py",
+          "symbol": "ProcessTree",
+          "line": 7
+        }
+      ],
+      "inputs": "Popen",
+      "outputs": "terminate/close sobre árbol propietario",
+      "effects": "Job Object Windows o grupo POSIX, fallback psutil",
+      "errors": "Ventana de carrera al asignar Job; errores de proceso",
+      "dependencies": "ctypes, signal, engine",
+      "proposed_reuse": "Adaptar y validar con tareas de prueba; no duplicar esta lógica con hidden_process."
+    },
+    {
+      "id": "U12",
+      "project": "ProjectDock",
+      "title": "Informe de adopción",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/migration.py",
+          "symbol": "preview",
+          "line": 9
+        }
+      ],
+      "inputs": "Carpeta existente",
+      "outputs": "Informe PD15",
+      "effects": "Lectura y hashes, sin escritura",
+      "errors": "DockError si carpeta inexistente",
+      "dependencies": "project.detect, hashlib",
+      "proposed_reuse": "Reutilizar enfoque para importación previsualizada de los tres originales."
+    },
+    {
+      "id": "U13",
+      "project": "ProjectDock",
+      "title": "Adaptadores de interfaz",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "print_json",
+          "line": 16
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "delegate",
+          "line": 20
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "execution_options",
+          "line": 27
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "local",
+          "line": 39
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "main",
+          "line": 90
+        }
+      ],
+      "inputs": "Argumentos CLI o acciones de interfaz",
+      "outputs": "Código de salida y proyección JSON",
+      "effects": "Puede delegar a launcher; invoca motor y GUI/TUI",
+      "errors": "Diagnóstico estándar en stderr, retorno 1",
+      "dependencies": "argparse, subprocess, engine/project",
+      "proposed_reuse": "Conservar contratos y adaptar a API; Tkinter/TUI quedan como referencia de flujos."
+    },
+    {
+      "id": "U14",
+      "project": "ProjectDock",
+      "title": "Ventana y TUI",
+      "members": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/gui.py",
+          "symbol": "DockWindow",
+          "line": 20
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/gui.py",
+          "symbol": "show",
+          "line": 493
+        }
+      ],
+      "inputs": "Ventana/proyecto",
+      "outputs": "Pantallas y edición de configuraciones",
+      "effects": "Colas/hilos, selector, escritura y motor; cierra sus tareas al cerrar ventana",
+      "errors": "guarded captura errores comunes; editor valida formatos conocidos",
+      "dependencies": "tkinter, engine, storage",
+      "proposed_reuse": "Extraer casos de uso; sustituir presentación por web adaptable."
+    },
+    {
+      "id": "U15",
+      "project": "ProjectManajer",
+      "title": "Modelo de proyecto",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/project.py",
+          "symbol": "Project",
+          "line": 13
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/project.py",
+          "symbol": "detect_initial_project",
+          "line": 62
+        }
+      ],
+      "inputs": "Carpeta solicitada o cwd",
+      "outputs": "Project o None y vista PM02",
+      "effects": "Lectura de project.json y comprobación de archivos",
+      "errors": "Defaults silenciosos por JSON roto; conversión int puede fallar",
+      "dependencies": "dataclasses, pathlib, JSON",
+      "proposed_reuse": "Adaptar identidad, partes y versión. No conservar defaults silenciosos que oculten datos corruptos."
+    },
+    {
+      "id": "U16",
+      "project": "ProjectManajer",
+      "title": "Generación desde plantilla",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/scaffolder.py",
+          "symbol": "create_project",
+          "line": 16
+        }
+      ],
+      "inputs": "Padre, nombre, include_gui, include_cmd, dependencias",
+      "outputs": "Project cargado; archivos base",
+      "effects": "mkdir y múltiples escrituras; incluye PyInstaller y launcher",
+      "errors": "ProjectCreationError; posible generación parcial",
+      "dependencies": "templates, settings, Project",
+      "proposed_reuse": "Adaptar a plan previsualizado con validación previa y puntos de partida declarativos."
+    },
+    {
+      "id": "U17",
+      "project": "ProjectManajer",
+      "title": "Comandos y entorno",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/actions.py",
+          "symbol": "hidden_process",
+          "line": 12
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/actions.py",
+          "symbol": "python_launcher",
+          "line": 23
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/actions.py",
+          "symbol": "venv_python",
+          "line": 27
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/actions.py",
+          "symbol": "project_command",
+          "line": 33
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/actions.py",
+          "symbol": "start_project_action",
+          "line": 68
+        }
+      ],
+      "inputs": "Raíz y setup/run/compile",
+      "outputs": "argv o Popen",
+      "effects": "Ejecuta en segundo plano y descarta stdin/out/err",
+      "errors": "ValueError para acción desconocida, FileNotFoundError si falta .venv",
+      "dependencies": "subprocess, sys",
+      "proposed_reuse": "Convertir en recetas del motor común para conservar logs y seguimiento."
+    },
+    {
+      "id": "U18",
+      "project": "ProjectManajer",
+      "title": "Preparación Python",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/project_worker.py",
+          "symbol": "setup",
+          "line": 10
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/project_worker.py",
+          "symbol": "main",
+          "line": 37
+        }
+      ],
+      "inputs": "Carpeta de proyecto",
+      "outputs": "Código de salida",
+      "effects": "Crea .venv e instala requirements y PyInstaller",
+      "errors": "Devuelve código del comando fallido; errores I/O no encapsulados",
+      "dependencies": "py/python3, venv, pip",
+      "proposed_reuse": "Adaptar a recetas separadas y confirmadas; no instalar sin acción explícita."
+    },
+    {
+      "id": "U19",
+      "project": "ProjectManajer",
+      "title": "Raíces y configuración inicial",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "application_root",
+          "line": 27
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "ensure_data_files",
+          "line": 183
+        }
+      ],
+      "inputs": "Estado frozen y archivos existentes",
+      "outputs": "Path; creación de defaults",
+      "effects": "mkdir, renombrado legado y escaneo de paquetes si faltan archivos",
+      "errors": "Errores I/O; no hay rollback de lote",
+      "dependencies": "importlib.metadata, sys, pathlib",
+      "proposed_reuse": "Adaptar a datos separados de instalación y migraciones explícitas."
+    },
+    {
+      "id": "U20",
+      "project": "ProjectManajer",
+      "title": "Preferencias y plantilla principal",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_options",
+          "line": 200
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "save_options",
+          "line": 209
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_main_template",
+          "line": 229
+        }
+      ],
+      "inputs": "Opciones y directorio datos",
+      "outputs": "Opciones normalizadas/texto",
+      "effects": "Lee/escribe JSON y main.txt",
+      "errors": "Fallback JSON roto; objeto no-dict puede fallar al mezclar",
+      "dependencies": "JSON, settings defaults",
+      "proposed_reuse": "Adaptar validación y escritura atómica; conservar esquema versionado."
+    },
+    {
+      "id": "U21",
+      "project": "ProjectManajer",
+      "title": "Traducciones",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_language",
+          "line": 234
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "text",
+          "line": 243
+        }
+      ],
+      "inputs": "Clave por puntos y parámetros",
+      "outputs": "Texto con fallback",
+      "effects": "Lee archivo por llamada; interpolación",
+      "errors": "Clave/default faltante o parámetro de formato inválido",
+      "dependencies": "JSON, DEFAULT_LANGUAGE",
+      "proposed_reuse": "Reutilizar convención de claves; añadir idiomas múltiples y validación de placeholders."
+    },
+    {
+      "id": "U22",
+      "project": "ProjectManajer",
+      "title": "Paquetes disponibles en entorno",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "scan_installed_libraries",
+          "line": 255
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_libraries",
+          "line": 278
+        }
+      ],
+      "inputs": "Intérprete actual",
+      "outputs": "PM05",
+      "effects": "Escaneo metadata y JSON",
+      "errors": "I/O o payload no esperado al consumir",
+      "dependencies": "importlib.metadata",
+      "proposed_reuse": "Adaptar distinguiendo entorno del servidor de entornos de partes."
+    },
+    {
+      "id": "U23",
+      "project": "ProjectManajer",
+      "title": "Puente de acciones de ventana",
+      "members": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi",
+          "line": 25
+        }
+      ],
+      "inputs": "Proyecto actual y llamadas JS",
+      "outputs": "PM06, tokens en memoria",
+      "effects": "Selectores Windows, procesos, archivos, pip y Git",
+      "errors": "Errores textuales; varias operaciones bloquean hasta terminar",
+      "dependencies": "pywebview, PowerShell, actions/settings",
+      "proposed_reuse": "Separar controladores HTTP de servicios; pasar proyecto_id por petición y no un current_project global."
+    },
+    {
+      "id": "U24",
+      "project": "program",
+      "title": "Persistencia y consultas de elementos",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/database.py",
+          "symbol": "DB",
+          "line": 11
+        }
+      ],
+      "inputs": "Element, atributo/valor o ID",
+      "outputs": "True/Error, lista, Element o None",
+      "effects": "Carga/guarda lista JSON completa; sin unicidad/transacciones",
+      "errors": "Error 100/101; I/O y JSON pueden propagarse",
+      "dependencies": "Element, Error, folders",
+      "proposed_reuse": "Conservar solo como referencia de importador; sustituir operaciones centrales por SQLite."
+    },
+    {
+      "id": "U25",
+      "project": "program",
+      "title": "Modelo y serialización",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Specs",
+          "line": 13
+        },
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Element",
+          "line": 52
+        }
+      ],
+      "inputs": "Campos o dict plano",
+      "outputs": "Dataclasses; asdict",
+      "effects": "Conversión en memoria",
+      "errors": "Imports rotos y objetos anidados no serializables automáticamente",
+      "dependencies": "dataclasses, Stock, Calendar, Images",
+      "proposed_reuse": "Conservar riqueza de campos, normalizar y validar relaciones y objetos anidados."
+    },
+    {
+      "id": "U26",
+      "project": "program",
+      "title": "Cantidades",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/stock.py",
+          "symbol": "Stock",
+          "line": 3
+        }
+      ],
+      "inputs": "Cantidad o delta",
+      "outputs": "int/string o mutación sin retorno",
+      "effects": "Modifica _quantity",
+      "errors": "ValueError si set negativo; add/remove admiten casos incoherentes",
+      "dependencies": "stdlib",
+      "proposed_reuse": "Sustituir por cantidades int estrictas y movimientos sin recorte silencioso."
+    },
+    {
+      "id": "U27",
+      "project": "program",
+      "title": "Fechas",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar",
+          "line": 6
+        }
+      ],
+      "inputs": "Strings de fecha",
+      "outputs": "Fecha/instante, bool, datetime o -1/0/1",
+      "effects": "Lee reloj local",
+      "errors": "validate solo captura ValueError; TypeError puede propagarse",
+      "dependencies": "datetime",
+      "proposed_reuse": "Adaptar con fechas e instantes diferenciados y zona explícita."
+    },
+    {
+      "id": "U28",
+      "project": "program",
+      "title": "Rutas y adjuntos",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/folders.py",
+          "symbol": "get_origin",
+          "line": 7
+        }
+      ],
+      "inputs": "cwd o ejecutable empaquetado",
+      "outputs": "Path raíz",
+      "effects": "El módulo crea data/edb al importar",
+      "errors": "from sys import frozen puede fallar en Python normal",
+      "dependencies": "pathlib, sys",
+      "proposed_reuse": "Sustituir inicialización implícita por configuración de servicio/documentos."
+    },
+    {
+      "id": "U29",
+      "project": "program",
+      "title": "Error y referencia de imagen",
+      "members": [
+        {
+          "project": "program",
+          "file": "src/error.py",
+          "symbol": "Error",
+          "line": 3
+        }
+      ],
+      "inputs": "code y message",
+      "outputs": "Objeto falsy y texto",
+      "effects": "Solo memoria",
+      "errors": "No es excepción",
+      "dependencies": "stdlib",
+      "proposed_reuse": "Unificar códigos de error de API; Image queda como prototipo de documentos, no gestor completo."
+    }
+  ]
+}

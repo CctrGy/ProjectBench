@@ -1,0 +1,2085 @@
+{
+  "date": "2026-12-08",
+  "status": "observed_static",
+  "formats": [
+    {
+      "id": "PD01",
+      "project": "ProjectDock",
+      "title": "Catálogo de proyectos",
+      "location": "projects.db; JSON",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "register",
+          "line": 115
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "change_catalog",
+          "line": 143
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "catalog",
+          "line": 101
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "validate_catalog",
+          "line": 107
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "resolve_project",
+          "line": 130
+        }
+      ],
+      "fields": [
+        {
+          "name": "schema",
+          "type": "integer",
+          "presence_or_default": "1",
+          "rule": "Formato admitido 1; separado de versión del producto."
+        },
+        {
+          "name": "projects",
+          "type": "array de objetos",
+          "presence_or_default": "obligatorio",
+          "rule": "Cada fila conserva name, path, project_id e instance_id no vacíos."
+        },
+        {
+          "name": "projects[].name",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Alias visible, puede resultar ambiguo."
+        },
+        {
+          "name": "projects[].path",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Ruta de carpeta; registro usa ruta resuelta."
+        },
+        {
+          "name": "projects[].project_id",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Identidad lógica del proyecto."
+        },
+        {
+          "name": "projects[].instance_id",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Identidad de la copia local."
+        }
+      ],
+      "notes": [
+        "Es JSON aunque el nombre termine en .db. Escritura por reemplazo atómico y bloqueo del catálogo.",
+        "resolve_project compara nombre e instance_id; el texto de ayuda que menciona ID no equivale a buscar directamente project_id.",
+        "Una ruta desaparecida puede recuperarse al registrar la misma instance_id en otra ruta; una copia coexistente recibe otra instance_id."
+      ]
+    },
+    {
+      "id": "PD02",
+      "project": "ProjectDock",
+      "title": "Manifiesto local de proyecto",
+      "location": ".project/project.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "initialize",
+          "line": 83
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "load",
+          "line": 27
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "project",
+          "line": 50
+        }
+      ],
+      "fields": [
+        {
+          "name": "schema",
+          "type": "integer",
+          "presence_or_default": "1",
+          "rule": "Validación exige valor 1; no valida tipo exacto con type(...)."
+        },
+        {
+          "name": "id, instance_id",
+          "type": "strings",
+          "presence_or_default": "obligatorios",
+          "rule": "Identidades del proyecto y de la copia, UUID al crear."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Texto no vacío; no se exige nombre técnico de receta."
+        },
+        {
+          "name": "languages",
+          "type": "array de strings",
+          "presence_or_default": "obligatorio, no vacío",
+          "rule": "Detección por archivos, sin ejecutar fuentes."
+        },
+        {
+          "name": "default_action",
+          "type": "string",
+          "presence_or_default": "start o vacío",
+          "rule": "Nombre de receta; puede quedar vacío si no hay arranque conocido."
+        },
+        {
+          "name": "default_profile",
+          "type": "string",
+          "presence_or_default": "development",
+          "rule": "Nombre técnico; el archivo debe existir al planificar."
+        },
+        {
+          "name": "python",
+          "type": "string",
+          "presence_or_default": "python",
+          "rule": "Ruta explícita prevalece; con python busca .venv, .venv311 y PATH."
+        },
+        {
+          "name": "tools",
+          "type": "object",
+          "presence_or_default": "obligatorio, inicial {}",
+          "rule": "Configuraciones por herramienta; ver PD07."
+        },
+        {
+          "name": "environment",
+          "type": "object",
+          "presence_or_default": "opcional {}",
+          "rule": "Variables de entorno; capas se resuelven al planificar."
+        },
+        {
+          "name": "logs",
+          "type": "object",
+          "presence_or_default": "keep_runs=100",
+          "rule": "max_bytes_per_run usado con defecto de 10 MiB; positivos si presentes."
+        },
+        {
+          "name": "trusted",
+          "type": "boolean de intención",
+          "presence_or_default": "false al crear",
+          "rule": "No concede autorización; la confianza real es local externa."
+        },
+        {
+          "name": "portability",
+          "type": "string",
+          "presence_or_default": "system-dependent",
+          "rule": "Descriptivo; no prueba portabilidad."
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "presence_or_default": "vacío",
+          "rule": "Sin contrato de versión uint8; requiere nuevo formato/conversión explícita."
+        },
+        {
+          "name": "launcher_version",
+          "type": "string",
+          "presence_or_default": "versión de ProjectDock",
+          "rule": "Independiente de versión del proyecto y de schema."
+        }
+      ],
+      "notes": [
+        "El validador acepta campos adicionales; no convierte el documento a un objeto canónico cerrado.",
+        "initialize conserva configuración existente; crea recetas por detección. El caso LANCTL es específico y debe separarse en una plantilla/adaptador."
+      ]
+    },
+    {
+      "id": "PD03",
+      "project": "ProjectDock",
+      "title": "Receta ejecutable o grupo",
+      "location": ".project/recipes/*.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "save_recipe",
+          "line": 52
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "enable_tool",
+          "line": 68
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "recipe",
+          "line": 71
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "run",
+          "line": 356
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "string técnico",
+          "presence_or_default": "opcional, nombre del archivo",
+          "rule": "No reservado; caracteres alfanuméricos, guion y guion bajo."
+        },
+        {
+          "name": "command",
+          "type": "array de strings",
+          "presence_or_default": "obligatorio para hoja",
+          "rule": "No vacío; argumentos estructurados, sin shell implícito."
+        },
+        {
+          "name": "steps",
+          "type": "array de strings",
+          "presence_or_default": "obligatorio para grupo",
+          "rule": "No vacío; incompatible con command no vacío."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "presence_or_default": "sequence",
+          "rule": "sequence o parallel; válido para grupo."
+        },
+        {
+          "name": "args",
+          "type": "array de strings",
+          "presence_or_default": "[]",
+          "rule": "Perfil puede reemplazar; argumentos extra se añaden o sustituyen según opción."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "presence_or_default": "{root}",
+          "rule": "Resuelto a directorio existente; ruta relativa se refiere a raíz."
+        },
+        {
+          "name": "environment",
+          "type": "object",
+          "presence_or_default": "{}",
+          "rule": "Sobrescribe entorno del proyecto antes de aplicar el perfil."
+        },
+        {
+          "name": "instance",
+          "type": "enum",
+          "presence_or_default": "block",
+          "rule": "block o allow para instancias de la misma acción."
+        },
+        {
+          "name": "resources",
+          "type": "array de nombres",
+          "presence_or_default": "[]",
+          "rule": "Exclusión por recursos dentro del mismo proyecto."
+        },
+        {
+          "name": "timeout",
+          "type": "número finito",
+          "presence_or_default": "0",
+          "rule": "Segundos >=0; cero desactiva límite."
+        },
+        {
+          "name": "io",
+          "type": "enum",
+          "presence_or_default": "captured",
+          "rule": "captured o inherit; el motor admite interactive como compatibilidad si no hay io."
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "presence_or_default": "opcional",
+          "rule": "Con true y sin io el motor hereda terminal; no equivale a PTY web."
+        },
+        {
+          "name": "tool",
+          "type": "string",
+          "presence_or_default": "opcional",
+          "rule": "El plan exige habilitación de la herramienta; no validado específicamente en recipe()."
+        },
+        {
+          "name": "lua",
+          "type": "string ruta",
+          "presence_or_default": "opcional",
+          "rule": "El motor restringe a .project/rules y exige autorización."
+        },
+        {
+          "name": "options",
+          "type": "object",
+          "presence_or_default": "{}",
+          "rule": "Esquemas de opciones por nombre; ver PD04."
+        }
+      ],
+      "notes": [
+        "preflight revisa existencia y ciclos del grafo antes de lanzar; las hojas se resuelven al ejecutarlas porque un paso previo puede preparar su entorno.",
+        "Secuencia detiene al fallar; paralelo usa hasta 16 workers y solicita cancelación. No hay transacción de efectos externos del grupo.",
+        "Metacaracteres CMD/BAT se rechazan al planificar en Windows."
+      ]
+    },
+    {
+      "id": "PD04",
+      "project": "ProjectDock",
+      "title": "Opción tipada de receta",
+      "location": "recipe.options.<nombre>",
+      "writers": [],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "recipe",
+          "line": 71
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        }
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "type": "enum",
+          "presence_or_default": "string",
+          "rule": "string, integer o boolean; comprobación exacta de tipo al planificar."
+        },
+        {
+          "name": "flag",
+          "type": "string",
+          "presence_or_default": "-- seguido del nombre",
+          "rule": "Debe empezar por guion y no duplicarse entre opciones."
+        },
+        {
+          "name": "default",
+          "type": "valor según type",
+          "presence_or_default": "opcional",
+          "rule": "Valores predeterminados antes de perfil y CLI."
+        },
+        {
+          "name": "required",
+          "type": "valor de verdad",
+          "presence_or_default": "opcional",
+          "rule": "Si falta el valor, el plan emite error cuando es requerido."
+        },
+        {
+          "name": "choices",
+          "type": "array",
+          "presence_or_default": "opcional",
+          "rule": "Validador comprueba array; motor comprueba pertenencia del valor."
+        },
+        {
+          "name": "conflicts",
+          "type": "array de nombres",
+          "presence_or_default": "[]",
+          "rule": "Los nombres deben existir; el motor comprueba valores activados."
+        }
+      ],
+      "notes": [
+        "Prioridad observada: default, perfil, CLI. Las flags tipadas no deben repetirse en args de perfil/receta.",
+        "La comparación de conflictos usa False/None; revisar el caso de entero 0 al definir el contrato nuevo."
+      ]
+    },
+    {
+      "id": "PD05",
+      "project": "ProjectDock",
+      "title": "Perfil",
+      "location": ".project/profiles/*.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "initialize",
+          "line": 83
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "profile",
+          "line": 122
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        }
+      ],
+      "fields": [
+        {
+          "name": "environment",
+          "type": "object",
+          "presence_or_default": "{}",
+          "rule": "Última capa de entorno."
+        },
+        {
+          "name": "args",
+          "type": "object receta -> array strings",
+          "presence_or_default": "{}",
+          "rule": "Sustituye la lista args de la receta."
+        },
+        {
+          "name": "tools",
+          "type": "object herramienta -> configuración",
+          "presence_or_default": "{}",
+          "rule": "Ajusta valores por herramienta, conservando el resto."
+        },
+        {
+          "name": "options",
+          "type": "object receta -> object",
+          "presence_or_default": "{}",
+          "rule": "Valores tipados que sobrescriben los defaults."
+        }
+      ],
+      "notes": [
+        "El validador comprueba estructura; opciones inexistentes y tipos finales se rechazan en el plan."
+      ]
+    },
+    {
+      "id": "PD06",
+      "project": "ProjectDock",
+      "title": "Conector declarativo",
+      "location": "BUILTINS, configuración compartida o .project/connectors/*.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "available_connectors",
+          "line": 42
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "connector",
+          "line": 135
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "enable_tool",
+          "line": 68
+        }
+      ],
+      "fields": [
+        {
+          "name": "languages",
+          "type": "array strings",
+          "presence_or_default": "obligatorio no vacío",
+          "rule": "[*] permite cualquier lenguaje."
+        },
+        {
+          "name": "executable",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Puede estar vacío en extensión todavía sin configurar."
+        },
+        {
+          "name": "recipes",
+          "type": "object nombre -> command",
+          "presence_or_default": "{}",
+          "rule": "Cada entrada se valida como receta hoja."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "presence_or_default": "opcional observado",
+          "rule": "Informativo; no validado específicamente."
+        }
+      ],
+      "notes": [
+        "Orden: incorporados < compartidos < locales; se sustituyen definiciones por nombre.",
+        "Habilitar crea recetas faltantes y no instala la herramienta. Deshabilitar conserva las recetas."
+      ]
+    },
+    {
+      "id": "PD07",
+      "project": "ProjectDock",
+      "title": "Configuración de herramienta",
+      "location": "project.tools.<nombre> o profile.tools.<nombre>",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "enable_tool",
+          "line": 68
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/validation.py",
+          "symbol": "tools",
+          "line": 37
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "expand",
+          "line": 66
+        }
+      ],
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "presence_or_default": "opcional",
+          "rule": "El motor lo necesita verdadero para resolver tool."
+        },
+        {
+          "name": "executable",
+          "type": "string",
+          "presence_or_default": "opcional",
+          "rule": "Ruta/nombre con {root} o {python}; vacío produce error al usar."
+        },
+        {
+          "name": "priority",
+          "type": "enum",
+          "presence_or_default": "local-first",
+          "rule": "local-first, global-first o manual."
+        }
+      ],
+      "notes": [
+        "Búsqueda local bajo .project/tools/NOMBRE; global usa PATH del entorno resuelto. manual usa ruta absoluta o relativa a raíz."
+      ]
+    },
+    {
+      "id": "PD08",
+      "project": "ProjectDock",
+      "title": "Preferencia de catálogo",
+      "location": "settings.json fuera del proyecto",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "change_catalog",
+          "line": 143
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/storage.py",
+          "symbol": "catalog_path",
+          "line": 91
+        }
+      ],
+      "fields": [
+        {
+          "name": "catalog",
+          "type": "string ruta",
+          "presence_or_default": "opcional",
+          "rule": "Default Documents/ProjectDock/projects.db; PROJECTDOCK_CATALOG prevalece."
+        }
+      ],
+      "notes": [
+        "PROJECTDOCK_HOME cambia directorio de settings/trust/conectores; no se debe trasladar directamente a la configuración de ProjectBench."
+      ]
+    },
+    {
+      "id": "PD09",
+      "project": "ProjectDock",
+      "title": "Autorizaciones locales",
+      "location": "trust.json fuera del proyecto",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "grant_trust",
+          "line": 40
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "require_trust",
+          "line": 49
+        }
+      ],
+      "fields": [
+        {
+          "name": "<ruta absoluta>",
+          "type": "string digest SHA256",
+          "presence_or_default": "entrada por proyecto",
+          "rule": "Hash de manifiesto sin trusted, recetas, perfiles, reglas, scripts y conectores locales/compartidos."
+        }
+      ],
+      "notes": [
+        "No es login web ni autorización remota. No fija binarios externos ni código del proyecto y no elimina carreras entre comprobación y ejecución."
+      ]
+    },
+    {
+      "id": "PD10",
+      "project": "ProjectDock",
+      "title": "Plan de ejecución y proyección pública",
+      "location": "objeto en memoria",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "public_plan",
+          "line": 245
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "run",
+          "line": 356
+        }
+      ],
+      "fields": [
+        {
+          "name": "action, profile",
+          "type": "strings",
+          "presence_or_default": "siempre",
+          "rule": "Identifican receta y perfil elegidos."
+        },
+        {
+          "name": "command, cwd",
+          "type": "array strings y string",
+          "presence_or_default": "hojas",
+          "rule": "Comando y directorio resueltos."
+        },
+        {
+          "name": "environment",
+          "type": "object",
+          "presence_or_default": "interno en hojas",
+          "rule": "Entorno completo; no exportar como respuesta pública."
+        },
+        {
+          "name": "secrets",
+          "type": "array strings",
+          "presence_or_default": "interno en hojas",
+          "rule": "Valores usados para redacción; no exponer."
+        },
+        {
+          "name": "recipe",
+          "type": "object",
+          "presence_or_default": "interno",
+          "rule": "Receta expandida para control de ejecución."
+        },
+        {
+          "name": "steps, mode",
+          "type": "array strings y enum",
+          "presence_or_default": "grupos",
+          "rule": "Plan de composición sin comando hoja."
+        }
+      ],
+      "notes": [
+        "public_plan solo conserva action, profile, command, cwd, steps y mode; redacta valores de secretos. No publicar el plan interno."
+      ]
+    },
+    {
+      "id": "PD11",
+      "project": "ProjectDock",
+      "title": "Estado y resultado de ejecución",
+      "location": ".project/state/ID.json y .project/logs/ID.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "run",
+          "line": 356
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "stop",
+          "line": 305
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "generate_launcher",
+          "line": 148
+        }
+      ],
+      "fields": [
+        {
+          "name": "id, action, profile",
+          "type": "strings",
+          "presence_or_default": "siempre",
+          "rule": "ID aleatorio por ejecución y nombres."
+        },
+        {
+          "name": "resources",
+          "type": "array strings",
+          "presence_or_default": "[]",
+          "rule": "Recursos reclamados durante ejecución."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "presence_or_default": "STARTING",
+          "rule": "STARTING, RUNNING, STOPPED, EXITED o FAILED."
+        },
+        {
+          "name": "pid, created",
+          "type": "integer y número",
+          "presence_or_default": "siempre",
+          "rule": "PID y tiempo de creación del supervisor; evita reutilización de PID."
+        },
+        {
+          "name": "started",
+          "type": "string datetime UTC",
+          "presence_or_default": "siempre",
+          "rule": "Marca de inicio; duración se mide por reloj monotónico."
+        },
+        {
+          "name": "child_pid",
+          "type": "integer",
+          "presence_or_default": "tras Popen",
+          "rule": "Proceso hijo, si se creó."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "presence_or_default": "opcional",
+          "rule": "cancelled, timeout o error redactado."
+        },
+        {
+          "name": "exit_code",
+          "type": "integer",
+          "presence_or_default": "al finalizar",
+          "rule": "0 éxito, 124 timeout, 130 cancelación o código externo."
+        },
+        {
+          "name": "duration",
+          "type": "número segundos",
+          "presence_or_default": "al finalizar",
+          "rule": "Redondeado a 3 decimales; no hay finished explícito."
+        }
+      ],
+      "notes": [
+        "Salida textual separada en ID.log. Retención por logs.keep_runs y límite de bytes UTF-8.",
+        "STOPPED solo se asigna a código 130; timeout termina como FAILED. Captured combina stdout/stderr; inherit no captura la sesión."
+      ]
+    },
+    {
+      "id": "PD12",
+      "project": "ProjectDock",
+      "title": "Solicitud de parada",
+      "location": ".project/state/ID.stop",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "stop",
+          "line": 305
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "run",
+          "line": 356
+        }
+      ],
+      "fields": [
+        {
+          "name": "stop",
+          "type": "boolean",
+          "presence_or_default": "true",
+          "rule": "La existencia de este archivo es la señal leída por el supervisor."
+        }
+      ],
+      "notes": [
+        "El motor no necesita inspeccionar el valor para detectar parada; elimina la señal al finalizar."
+      ]
+    },
+    {
+      "id": "PD13",
+      "project": "ProjectDock",
+      "title": "Marcador de lanzador",
+      "location": ".project/launcher.json",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "generate_launcher",
+          "line": 148
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/project.py",
+          "symbol": "generate_launcher",
+          "line": 148
+        },
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "delegate",
+          "line": 20
+        }
+      ],
+      "fields": [
+        {
+          "name": "version",
+          "type": "string",
+          "presence_or_default": "versión del runtime",
+          "rule": "Independiente de producto y esquema."
+        },
+        {
+          "name": "engine",
+          "type": "string ruta",
+          "presence_or_default": ".project/runtime/ProjectDock.exe",
+          "rule": "Referencia descriptiva; launcher.py usa ruta fija."
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "presence_or_default": "al generar",
+          "rule": "Hash de run.exe propio para no reemplazar otro binario."
+        }
+      ],
+      "notes": [
+        "Generación prepara staging, conserva runtime previo y revierte fallos de metadatos. Requiere distribución compilada. No trasplantar el runtime Tkinter al servidor web sin rediseño."
+      ]
+    },
+    {
+      "id": "PD14",
+      "project": "ProjectDock",
+      "title": "Intercambio con worker Lua",
+      "location": "stdin/stdout JSON del subproceso",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "plan",
+          "line": 106
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/engine.py",
+          "symbol": "lua_worker",
+          "line": 257
+        }
+      ],
+      "fields": [
+        {
+          "name": "source",
+          "type": "string código",
+          "presence_or_default": "entrada",
+          "rule": "Regla local autorizada."
+        },
+        {
+          "name": "context",
+          "type": "object",
+          "presence_or_default": "entrada",
+          "rule": "system, profile, options y args."
+        },
+        {
+          "name": "resultado",
+          "type": "array strings",
+          "presence_or_default": "salida",
+          "rule": "Nuevos argumentos; el padre comprueba tipo de lista y elementos."
+        }
+      ],
+      "notes": [
+        "Worker con límite de 3 segundos y memoria Lua 8 MiB; se retiran bibliotecas de acceso externo. Es un mecanismo observado, no una certificación de sandbox."
+      ]
+    },
+    {
+      "id": "PD15",
+      "project": "ProjectDock",
+      "title": "Informe de migración",
+      "location": "objeto JSON, solo lectura",
+      "writers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/migration.py",
+          "symbol": "preview",
+          "line": 9
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectDock",
+          "file": "src/projectdock/cli.py",
+          "symbol": "main",
+          "line": 90
+        }
+      ],
+      "fields": [
+        {
+          "name": "root, read_only, languages, configured",
+          "type": "string, bool, array, bool",
+          "presence_or_default": "siempre",
+          "rule": "Carpeta y situación de adopción."
+        },
+        {
+          "name": "wrappers",
+          "type": "array objetos",
+          "presence_or_default": "[]",
+          "rule": "file, sha256, decision para run.cmd/bat/ps1/exe existentes."
+        },
+        {
+          "name": "gitignore_suggested, gitignore_note",
+          "type": "array y string",
+          "presence_or_default": "siempre",
+          "rule": "Sugerencias literales; no evalúa reglas completas Git."
+        },
+        {
+          "name": "checks",
+          "type": "array strings",
+          "presence_or_default": "siempre",
+          "rule": "Comprobaciones de compatibilidad pendientes."
+        }
+      ],
+      "notes": [
+        "No escribe manifiestos, no ejecuta scripts ni elimina wrappers."
+      ]
+    },
+    {
+      "id": "PM01",
+      "project": "ProjectManajer",
+      "title": "Configuración del proyecto",
+      "location": "project.json",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/scaffolder.py",
+          "symbol": "create_project",
+          "line": 16
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/project.py",
+          "symbol": "Project.load",
+          "line": 21
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "presence_or_default": "nombre de carpeta si falta",
+          "rule": "Ficha visible; constructor hace str()."
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "presence_or_default": "1",
+          "rule": "Escalar heredado, significado de versión de producto no establecido; no convertir a a.b.c automáticamente."
+        },
+        {
+          "name": "gui",
+          "type": "boolean",
+          "presence_or_default": "detección de carpeta gui",
+          "rule": "Constructor hace bool(); cuidado con strings de configuración."
+        },
+        {
+          "name": "commands",
+          "type": "boolean",
+          "presence_or_default": "true al generar",
+          "rule": "No consumido por Project.load; no representa disponibilidad real."
+        },
+        {
+          "name": "dependencies",
+          "type": "array",
+          "presence_or_default": "[]",
+          "rule": "Escritor produce objetos name/version; anotación dataclass dice list[str]."
+        }
+      ],
+      "notes": [
+        "JSON inexistente/corrupto vuelve a configuración vacía; la conversión de version puede lanzar ValueError.",
+        "No hay ID estable, partes, movimientos ni versión uint8."
+      ]
+    },
+    {
+      "id": "PM02",
+      "project": "ProjectManajer",
+      "title": "Vista del proyecto para interfaz",
+      "location": "objeto Project.to_dict",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/project.py",
+          "symbol": "Project.to_dict",
+          "line": 47
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi.initial_state",
+          "line": 41
+        }
+      ],
+      "fields": [
+        {
+          "name": "name, version, path",
+          "type": "string, integer, string",
+          "presence_or_default": "siempre",
+          "rule": "Ficha y ruta serializada."
+        },
+        {
+          "name": "git, main, gui",
+          "type": "boolean",
+          "presence_or_default": "siempre",
+          "rule": ".git existente, main.py existente y opción GUI."
+        },
+        {
+          "name": "dependencies",
+          "type": "array",
+          "presence_or_default": "siempre",
+          "rule": "Puede contener strings u objetos heredados."
+        },
+        {
+          "name": "commands",
+          "type": "object",
+          "presence_or_default": "setup/compile/run=true",
+          "rule": "Se emiten como verdaderos incluso sin scripts; ejecución real usa actions.py."
+        }
+      ],
+      "notes": [
+        "has_git comprueba existencia de .git, no estado del repositorio ni sus remotos."
+      ]
+    },
+    {
+      "id": "PM03",
+      "project": "ProjectManajer",
+      "title": "Preferencias",
+      "location": "data/ProjectManager/preferences.settings; JSON",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "save_options",
+          "line": 209
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "ensure_data_files",
+          "line": 183
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_options",
+          "line": 200
+        }
+      ],
+      "fields": [
+        {
+          "name": "gui_library",
+          "type": "string",
+          "presence_or_default": "pywebview",
+          "rule": "Se recorta; API exige texto no vacío."
+        },
+        {
+          "name": "gui_requires_folder",
+          "type": "boolean",
+          "presence_or_default": "true",
+          "rule": "Conversión por bool(), no validación estricta de entrada."
+        },
+        {
+          "name": "url_opener",
+          "type": "string",
+          "presence_or_default": "vacío",
+          "rule": "Ejecutable para abrir enlaces; vacío usa navegador Windows."
+        }
+      ],
+      "notes": [
+        "options.config es formato legado: se renombra si no existe preferences.settings. No es un formato INI.",
+        "El contenido recibido incluye ambos archivos; se usa preferences.settings. Escritura directa sin bloqueo."
+      ]
+    },
+    {
+      "id": "PM04",
+      "project": "ProjectManajer",
+      "title": "Textos de idioma",
+      "location": "data/ProjectManager/language.json",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "ensure_data_files",
+          "line": 183
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_language",
+          "line": 234
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "text",
+          "line": 243
+        }
+      ],
+      "fields": [
+        {
+          "name": "app, common, welcome, create, manager, git, settings, requirements, messages",
+          "type": "objetos anidados de textos",
+          "presence_or_default": "idioma español incorporado",
+          "rule": "Claves con rutas por puntos y marcadores {nombre}."
+        }
+      ],
+      "notes": [
+        "Archivo recibido con 121 valores hoja. Python usa fallback de DEFAULT_LANGUAGE por clave; JavaScript recibe una copia al abrir y puede mostrar la propia clave si falta.",
+        "No hay selección de múltiples idiomas ni tema JSON completo; son adaptaciones necesarias."
+      ]
+    },
+    {
+      "id": "PM05",
+      "project": "ProjectManajer",
+      "title": "Catálogo de librerías instaladas",
+      "location": "data/ProjectManager/libraries_pip.json",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "scan_installed_libraries",
+          "line": 255
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_libraries",
+          "line": 278
+        }
+      ],
+      "fields": [
+        {
+          "name": "updated_at",
+          "type": "datetime UTC string",
+          "presence_or_default": "siempre",
+          "rule": "Instante de escaneo."
+        },
+        {
+          "name": "python",
+          "type": "string",
+          "presence_or_default": "siempre",
+          "rule": "Versión del intérprete que ejecuta el gestor."
+        },
+        {
+          "name": "libraries",
+          "type": "array objetos",
+          "presence_or_default": "siempre",
+          "rule": "name y version; deduplicado casefold y ordenado por nombre."
+        }
+      ],
+      "notes": [
+        "Es el entorno del gestor, distinto del .venv del proyecto. No lista el índice completo de PyPI ni versiones disponibles."
+      ]
+    },
+    {
+      "id": "PM06",
+      "project": "ProjectManajer",
+      "title": "Respuestas del puente pywebview",
+      "location": "dict retornado por ProjectManagerApi",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi._ok",
+          "line": 34
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi._error",
+          "line": 38
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi.poll_folder_picker",
+          "line": 127
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi.action_status",
+          "line": 231
+        }
+      ],
+      "readers": [],
+      "fields": [
+        {
+          "name": "ok",
+          "type": "boolean",
+          "presence_or_default": "siempre",
+          "rule": "Éxito o error."
+        },
+        {
+          "name": "error, message",
+          "type": "strings",
+          "presence_or_default": "según resultado",
+          "rule": "Error legible o confirmación de inicio."
+        },
+        {
+          "name": "project, options, language, catalog",
+          "type": "objects",
+          "presence_or_default": "según operación",
+          "rule": "Datos de dominio o configuración."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "presence_or_default": "tareas/selector",
+          "rule": "Sigue en curso o termina."
+        },
+        {
+          "name": "cancelled",
+          "type": "boolean",
+          "presence_or_default": "selector cancelado",
+          "rule": "ok=false, pending=false, cancelled=true."
+        },
+        {
+          "name": "token, name",
+          "type": "strings",
+          "presence_or_default": "tareas rastreadas",
+          "rule": "UUID hexadecimal y acción/paquete."
+        },
+        {
+          "name": "exit_code",
+          "type": "integer",
+          "presence_or_default": "tarea finalizada",
+          "rule": "El token se elimina tras consultar resultado final."
+        },
+        {
+          "name": "path, mode",
+          "type": "strings",
+          "presence_or_default": "selector/lanzador",
+          "rule": "mode project, parent o url_opener."
+        },
+        {
+          "name": "remote, remote_name, web_url",
+          "type": "strings",
+          "presence_or_default": "Git",
+          "rule": "Consulta origen o primer remoto; URL web solo GitHub."
+        },
+        {
+          "name": "items, installed, environment_ready",
+          "type": "array, array, bool",
+          "presence_or_default": "requirements",
+          "rule": "Declarado en archivo y realmente instalado en .venv."
+        }
+      ],
+      "notes": [
+        "Es un puente Python-JS, no una API HTTP. current_project y tokens son estado de una ventana.",
+        "Algunas acciones Git solo confirman lanzamiento sin token ni seguimiento de resultado."
+      ]
+    },
+    {
+      "id": "PM07",
+      "project": "ProjectManajer",
+      "title": "Dependencia seleccionada",
+      "location": "entrada de create_project y requirements.txt",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/scaffolder.py",
+          "symbol": "create_project",
+          "line": 16
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/api.py",
+          "symbol": "ProjectManagerApi.create_project",
+          "line": 154
+        },
+        {
+          "project": "ProjectManajer",
+          "file": "app/project_worker.py",
+          "symbol": "setup",
+          "line": 10
+        }
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "presence_or_default": "obligatorio",
+          "rule": "Nombre de paquete con letras/dígitos/_.-; deduplicado casefold."
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "presence_or_default": "latest",
+          "rule": "Vacío/latest genera nombre sin pin; otro valor genera name==version."
+        },
+        {
+          "name": "entrada heredada",
+          "type": "string",
+          "presence_or_default": "admitida",
+          "rule": "Se convierte a name y latest."
+        }
+      ],
+      "notes": [
+        "La versión elegida en scaffolder no tiene validación fuerte. La API de instalación admite nombre o nombre==versión, no toda la gramática requirements.",
+        "GUI añade installed como metadato de selección; el scaffolder conserva solo name y version."
+      ]
+    },
+    {
+      "id": "PM08",
+      "project": "ProjectManajer",
+      "title": "Plantilla y archivos generados",
+      "location": "main.txt + constantes templates.py",
+      "writers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/scaffolder.py",
+          "symbol": "create_project",
+          "line": 16
+        }
+      ],
+      "readers": [
+        {
+          "project": "ProjectManajer",
+          "file": "app/settings.py",
+          "symbol": "load_main_template",
+          "line": 229
+        }
+      ],
+      "fields": [
+        {
+          "name": "main.txt",
+          "type": "texto Python",
+          "presence_or_default": "plantilla por defecto",
+          "rule": "main vacío con guardia __main__."
+        },
+        {
+          "name": "LAUNCHER, GITIGNORE",
+          "type": "strings",
+          "presence_or_default": "usados al crear",
+          "rule": "launcher.cmd y .gitignore excluyen configuración local."
+        },
+        {
+          "name": "SETUP, RUN, COMPILE",
+          "type": "strings CMD",
+          "presence_or_default": "definidos",
+          "rule": "No se escriben por el scaffolder actual."
+        },
+        {
+          "name": "include_gui",
+          "type": "boolean",
+          "presence_or_default": "parámetro",
+          "rule": "Crea gui si configuración lo pide y añade librería GUI."
+        },
+        {
+          "name": "include_cmd",
+          "type": "boolean",
+          "presence_or_default": "parámetro heredado",
+          "rule": "No afecta al cuerpo actual de create_project."
+        }
+      ],
+      "notes": [
+        "Crea app, data/NOMBRE, main.py, requirements.txt, .gitignore, launcher.cmd y project.json. No crea servidor, contenido GUI ni catálogo de múltiples puntos de partida.",
+        "No hay rollback de generación parcial: se escriben carpetas/main antes de validar todas las dependencias."
+      ]
+    },
+    {
+      "id": "ES01",
+      "project": "program",
+      "title": "Especificaciones técnicas",
+      "location": "src/elements.py; dataclass y JSON",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Element.from_json",
+          "line": 123
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Element.to_json",
+          "line": 126
+        }
+      ],
+      "fields": [
+        {
+          "name": "pin_count",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "voltage",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "voltage_min",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "voltage_max",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "voltage_power",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "voltage_signal",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "current_max",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "power_max",
+          "type": "float",
+          "presence_or_default": "0.0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "cores",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "controller",
+          "type": "str",
+          "presence_or_default": "''",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "flash_mb",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "ram_mb",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "psram_mb",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "wifi",
+          "type": "bool",
+          "presence_or_default": "False",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "bluetooth",
+          "type": "bool",
+          "presence_or_default": "False",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "usb",
+          "type": "bool",
+          "presence_or_default": "False",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "spi",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "uart",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "i2c",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "can",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "pwm",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "adc",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "adc_resolution",
+          "type": "int",
+          "presence_or_default": "0",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "resolution",
+          "type": "str",
+          "presence_or_default": "''",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "interfaces",
+          "type": "list[str]",
+          "presence_or_default": "None",
+          "rule": "Anotación original sin validación automática de dominio."
+        }
+      ],
+      "notes": [
+        "Conservar inventario original y usar datos/mapeo-elements.md para la separación propuesta.",
+        "Las anotaciones no validan ni reconstruyen tipos anidados. Los precios quedan excluidos del producto por petición del usuario."
+      ]
+    },
+    {
+      "id": "ES02",
+      "project": "program",
+      "title": "Ficha original del elemento",
+      "location": "src/elements.py; dataclass y JSON",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Element.from_json",
+          "line": 123
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/elements.py",
+          "symbol": "Element.to_json",
+          "line": 126
+        }
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "name",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "part_number",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "supplier",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "manufacturer",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "lcsc_code",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "barcode",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "category",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "subcategory",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "package",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "tags",
+          "type": "list[str]",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "stock",
+          "type": "Stock",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "reserved_stock",
+          "type": "Stock",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "minimum_stock",
+          "type": "Stock",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "location",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "state",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "verified",
+          "type": "bool",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "purchase_date",
+          "type": "Calendar",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "creation_date",
+          "type": "Calendar",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "last_update",
+          "type": "Calendar",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "last_inventory_check",
+          "type": "Calendar",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "purchase_price",
+          "type": "float",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "estimated_price",
+          "type": "float",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "currency",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "url_shop",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "url_specs",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "images",
+          "type": "Images",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "datasheets",
+          "type": "list[str]",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "files",
+          "type": "list[str]",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "description",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "references",
+          "type": "list[str]",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "specs",
+          "type": "Specs",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "project_use",
+          "type": "bool",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "project_stock",
+          "type": "Stock",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "project_date",
+          "type": "Calendar",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "project_name",
+          "type": "str",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        },
+        {
+          "name": "projects",
+          "type": "list[str]",
+          "presence_or_default": "obligatorio en constructor",
+          "rule": "Anotación original sin validación automática de dominio."
+        }
+      ],
+      "notes": [
+        "Conservar inventario original y usar datos/mapeo-elements.md para la separación propuesta.",
+        "Las anotaciones no validan ni reconstruyen tipos anidados. Los precios quedan excluidos del producto por petición del usuario."
+      ]
+    },
+    {
+      "id": "ES03",
+      "project": "program",
+      "title": "Base JSON de elementos",
+      "location": "data/edb/database.json",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/database.py",
+          "symbol": "DB.save",
+          "line": 28
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/database.py",
+          "symbol": "DB.load",
+          "line": 18
+        }
+      ],
+      "fields": [
+        {
+          "name": "raíz",
+          "type": "array Element serializado",
+          "presence_or_default": "[] al crear",
+          "rule": "Sin schema ni metadatos de versión."
+        },
+        {
+          "name": "id",
+          "type": "campo de Element",
+          "presence_or_default": "sin unicidad comprobada",
+          "rule": "get_by_id devuelve la primera coincidencia."
+        }
+      ],
+      "notes": [
+        "Lectura/escritura directa de toda la lista; no hay transacciones, bloqueo, escritura atómica ni movimientos.",
+        "DB.list devuelve la lista mutable interna; modificarla no guarda automáticamente. No trasladar como persistencia central."
+      ]
+    },
+    {
+      "id": "ES04",
+      "project": "program",
+      "title": "Cantidad Stock",
+      "location": "objeto en memoria",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/stock.py",
+          "symbol": "Stock.set",
+          "line": 12
+        },
+        {
+          "project": "program",
+          "file": "src/stock.py",
+          "symbol": "Stock.add",
+          "line": 18
+        },
+        {
+          "project": "program",
+          "file": "src/stock.py",
+          "symbol": "Stock.remove",
+          "line": 21
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/stock.py",
+          "symbol": "Stock.get",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "_quantity",
+          "type": "int por coerción",
+          "presence_or_default": "0",
+          "rule": "set convierte con int y rechaza negativo; add/remove tienen otras reglas."
+        }
+      ],
+      "notes": [
+        "add puede reducir con cantidades negativas. remove limita a cero si falta stock y aumenta al restar un negativo. int acepta/trunca entradas que el contrato nuevo debe rechazar.",
+        "No implementa protocolo de serialización; asdict no convierte automáticamente este objeto ordinario a JSON."
+      ]
+    },
+    {
+      "id": "ES05",
+      "project": "program",
+      "title": "Fechas Calendar",
+      "location": "strings devueltos por helpers",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar.today",
+          "line": 11
+        },
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar.now",
+          "line": 15
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar.validate",
+          "line": 19
+        },
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar.parse",
+          "line": 27
+        },
+        {
+          "project": "program",
+          "file": "src/calendar.pt.py",
+          "symbol": "Calendar.compare",
+          "line": 31
+        }
+      ],
+      "fields": [
+        {
+          "name": "fecha",
+          "type": "string",
+          "presence_or_default": "formato %Y-%m-%d",
+          "rule": "validate/parse usan strptime; definir forma canónica nueva."
+        },
+        {
+          "name": "instante",
+          "type": "ISO string",
+          "presence_or_default": "datetime.now local",
+          "rule": "Sin zona horaria explícita en now()."
+        },
+        {
+          "name": "comparación",
+          "type": "integer",
+          "presence_or_default": "-1, 0 o 1",
+          "rule": "Compare parsea ambas fechas."
+        }
+      ],
+      "notes": [
+        "El archivo recibido calendar.pt.py no satisface import src.calendar. La clase es de helpers estáticos; anotaciones Calendar en Element no definen por sí solas el formato persistido."
+      ]
+    },
+    {
+      "id": "ES06",
+      "project": "program",
+      "title": "Error de dominio",
+      "location": "objeto Error",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/error.py",
+          "symbol": "Error.__init__",
+          "line": 5
+        }
+      ],
+      "readers": [
+        {
+          "project": "program",
+          "file": "src/error.py",
+          "symbol": "Error.__bool__",
+          "line": 12
+        },
+        {
+          "project": "program",
+          "file": "src/error.py",
+          "symbol": "Error.__str__",
+          "line": 9
+        }
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "type": "integer",
+          "presence_or_default": "-1",
+          "rule": "DB usa 100 para elemento inválido y 101 para no encontrado."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "presence_or_default": "Unknown error",
+          "rule": "str genera [ERR: código] mensaje."
+        },
+        {
+          "name": "booleano",
+          "type": "false",
+          "presence_or_default": "siempre",
+          "rule": "Permite if result, pero debe unificarse con errores de la API nueva."
+        }
+      ],
+      "notes": [
+        "No es excepción; devolver Error no interrumpe por sí mismo la operación."
+      ]
+    },
+    {
+      "id": "ES07",
+      "project": "program",
+      "title": "Referencia Image",
+      "location": "objeto Image",
+      "writers": [
+        {
+          "project": "program",
+          "file": "src/images.py",
+          "symbol": "Image.__init__",
+          "line": 7
+        }
+      ],
+      "readers": [],
+      "fields": [
+        {
+          "name": "file",
+          "type": "Path",
+          "presence_or_default": "parámetro directory",
+          "rule": "Referencia únicamente; no copia ni valida existencia."
+        }
+      ],
+      "notes": [
+        "Element importa Images, que no está definido en images.py. IMAGES_FOLDER tampoco se crea explícitamente por el constructor."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "python": "3.11.9",
+  "sqlite": "3.45.1",
+  "tests": {
+    "passed": 33,
+    "failed": 0,
+    "coverage": [
+      "persistence",
+      "strict uint8 versions",
+      "concurrent stock transfers",
+      "idempotency",
+      "atomic batches",
+      "confirmation binding",
+      "need/use/return",
+      "backup restore with documents",
+      "CSV import",
+      "authentication and origins",
+      "Windows upload filenames",
+      "request size limits",
+      "log export retries"
+    ]
+  },
+  "checks": {
+    "ruff": "passed",
+    "pip_check": "passed",
+    "real_http": "passed",
+    "live_data_integrity": {
+      "ok": true,
+      "sqlite_ok": true,
+      "foreign_keys": [],
+      "stock_differences": []
+    }
+  },
+  "dependencies": {
+    "fastapi": "0.165.2",
+    "pydantic": "2.14.4",
+    "starlette": "1.10.0",
+    "uvicorn": "0.56.0",
+    "pytest": "9.2.0",
+    "httpx2": "2.18.1"
+  },
+  "data_file": "C:\\Users\\Victor\\AppData\\Local\\ProjectBench\\data\\projectbench.sqlite3",
+  "initial_data": {
+    "projects": 1,
+    "variants": 0,
+    "movements": 0,
+    "units_owned": 0,
+    "units_in_projects": 0,
+    "units_available": 0
+  },
+  "scope": "Persistent data backend and API; final forms and tool/Git execution remain separate integrations"
+}

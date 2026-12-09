@@ -1,0 +1,500 @@
+[
+  {
+    "project": "ProjectDock",
+    "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+    "bytes": 306,
+    "sha256": "2d4b82d8e20ef620b40f31ce92da02bb312b965af1bf9cdf46401b359fadb359"
+  },
+  {
+    "project": "ProjectDock",
+    "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+    "bytes": 179,
+    "sha256": "85c3077146294d99b9e3e8ed6e57df8471dba454b8ec07dca6d4fd2fd3e08938"
+  },
+  {
+    "project": "ProjectDock",
+    "path": ".github/pull_request_template.md",
+    "bytes": 207,
+    "sha256": "f6a10af447e91e9d157a225ede1c24d1e9e1e2b3c39f7583c8a41c93a974a104"
+  },
+  {
+    "project": "ProjectDock",
+    "path": ".github/workflows/ci.yml",
+    "bytes": 961,
+    "sha256": "74d13aa1089ffc2d8d602a99e9c5589bc9911127bd0dfffeb07c053270d25392"
+  },
+  {
+    "project": "ProjectDock",
+    "path": ".github/workflows/release.yml",
+    "bytes": 2215,
+    "sha256": "cb6e83f84acefd87a0d2b677c6d88a420e6a487e493c96b17b12fa24e4179e17"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "AGENTS.md",
+    "bytes": 405,
+    "sha256": "1cea964b8014e346c43730ece801fbadd338b674a46cb972d5445019efca1c0e"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "build.ps1",
+    "bytes": 2233,
+    "sha256": "55642ccd53f9411d80210de3ad4fb72aeb8d7bad424798ba637280a8c39cb9d9"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "CHANGELOG.md",
+    "bytes": 2035,
+    "sha256": "a2aefba23064017e609bd21f6c1d127c73288dd148d729e71bba36fa1265213a"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "CONTRIBUTING.md",
+    "bytes": 1305,
+    "sha256": "d75c6d94b883568030002f32e9153ad456bcd4729abefbd21eab42ad154f8d2a"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "dev.cmd",
+    "bytes": 91,
+    "sha256": "8a4714022e224e4c3841ff653a6fe2e11fa750ff94a4f9de3492830bf4876d44"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "docs/ARCHITECTURE.md",
+    "bytes": 1860,
+    "sha256": "fd63f676f3be55fb0668c8ce6132754d192c5597bd10614c5d4a21bfbf0d6fcd"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "docs/CONFIGURATION.md",
+    "bytes": 8576,
+    "sha256": "e7f1f042dfe1e3a6287546dbbb509d4dfdd6d661e3e11ae795a7f6283e918a5d"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "docs/releases/v0.1.1.md",
+    "bytes": 2046,
+    "sha256": "a81560ea25f4024448e2465d16f66694437716ceebb9ba552bb321ef4d807cd5"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "docs/ROADMAP.md",
+    "bytes": 1531,
+    "sha256": "2694cfa9555707f65d1d2b63b2f5ec55f6b03bf8d7e2c1a0e80312e9f1ffc24a"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "entrypoint.py",
+    "bytes": 59,
+    "sha256": "40aa1cac4d5e0b58f9d7cce9da6c9b359ce1542a4bc7861465b68872f5abc9b3"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "examples/connectors/custom.json",
+    "bytes": 133,
+    "sha256": "43bafbbb47488ea10aa6529c6e6d37dc5bf97c1b2d9e8bef2f0ab3a8c395af36"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "examples/profiles/demo.json",
+    "bytes": 136,
+    "sha256": "32be3c9253b7196306acd76b7a4fee7b6a485427d5205952448d643ba593dae1"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "examples/recipes/check.json",
+    "bytes": 73,
+    "sha256": "303383ece638e177ece14fd42a52168ae448cbac5018cb5abb8f2dcca0177dfb"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "examples/recipes/serve.json",
+    "bytes": 229,
+    "sha256": "e9ee2642a90867b55baa2024f6b500760ac4d54111ddf797bb54dea39ea292cc"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "examples/rules/platform.lua",
+    "bytes": 244,
+    "sha256": "6c0a7cd8353067e28581fac72fa82c6a2b2798019426b0f749c7978e0dc018cf"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "gui_launcher.py",
+    "bytes": 572,
+    "sha256": "b53c28bb7ad7d811e1d12431c98b2599426916b869b1ade3b77a8cec1aeb4c1b"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "install.ps1",
+    "bytes": 4766,
+    "sha256": "8d37882725c5fe08245603c1de626752519d96beb143c8c4136aa2e510a25ca0"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "integration/ProjectDock.ps1",
+    "bytes": 909,
+    "sha256": "dc24124bb425bf1634f74cb9f3efbd727e5449663a05414fdc1715ff5e8a3316"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "launcher.py",
+    "bytes": 1277,
+    "sha256": "a86380b0a27caecda5d00d3b8df5bb8a374e0abfdc4290da6a0d89eafcdc4858"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "pyproject.toml",
+    "bytes": 546,
+    "sha256": "219865ad926c67084300235672620c93ec95b029249a85c31dab0cb053b1c0d3"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "README.md",
+    "bytes": 6688,
+    "sha256": "b92212f9fd215853041a1c5a5c9fcf71a46a5920cbfbce86abf61cde423cae64"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "requirements-build.txt",
+    "bytes": 152,
+    "sha256": "3f96eb8cbd7248b10cb66e13b72cf938449c94d127e0ea3c09e33d2e9af5fa24"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/create_icon.py",
+    "bytes": 1422,
+    "sha256": "6adcaa64c46283b64d38f3158cf6790dcd8007e0b07e62554a8d2f87ff71e118"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/package-release.ps1",
+    "bytes": 1886,
+    "sha256": "dcb68b2e812b00a2fbe0c54eedf80a73a6eeb2e293ecb0c692c3bf09f4982444"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/smoke_gui.py",
+    "bytes": 1716,
+    "sha256": "10080bcdb13237100e8106bad3969190b501d686f2e28cd39f746a2a6096dc66"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/smoke_gui_entry.py",
+    "bytes": 2683,
+    "sha256": "38a61039ad87330c01f60a408aa9217118a3f7e47a0449be97c68fecab997099"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/smoke_portable.py",
+    "bytes": 3315,
+    "sha256": "1b2ef2d4bbd54cf8c916c678fb58b7cdcc0f765eda29c495b2696fa554281267"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/smoke_project_dialog.py",
+    "bytes": 3083,
+    "sha256": "182ac17d1f3502f89a4a47f5324d8e4c7c3d0958395f82a1603a23ba5c018d4a"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "scripts/test-installer.ps1",
+    "bytes": 2723,
+    "sha256": "a0ab459be9446c716ac7d36d36201e71c2ecd905b9a60cf9c90544fb5034b88c"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "SECURITY.md",
+    "bytes": 964,
+    "sha256": "888f4e1fb121195196275e2c72ab1f4d6c888e37f309cea7d82be2add3fbade7"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/__init__.py",
+    "bytes": 70,
+    "sha256": "eea9b6b7df88baf352ad977d781fa4b5a78b95a50fd34927084f8b4d9fb57a8b"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/__main__.py",
+    "bytes": 48,
+    "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/cli.py",
+    "bytes": 8272,
+    "sha256": "7c7c203e178f787ca8a0f17ca66772045638cbb7156fd7b4cc91315a7985fa88"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/connectors.py",
+    "bytes": 2299,
+    "sha256": "728e8518d667fcd47dbf128ba10a651a1c99277ea9c6a2222804fb9ac6f37128"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/engine.py",
+    "bytes": 26102,
+    "sha256": "8bad969515e32181536f468811b9a495ec16a3d16ec518e03730820c3f147bd9"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/gui.py",
+    "bytes": 26856,
+    "sha256": "f58f732cf46d1b54cd690d0e848245311b64e4352420c2f8f36d17212d29972f"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/migration.py",
+    "bytes": 2060,
+    "sha256": "e2e46a24b01bf25053ee9414498306db5286758b5b3b9783078861cc944d3a20"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/processes.py",
+    "bytes": 2790,
+    "sha256": "46d7070bda41a335a1f6ee2faa23a872800c82f598e08c4b3b87f1b67680174f"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/project.py",
+    "bytes": 11234,
+    "sha256": "3c36532909be34b28a2c8a692bbf5ae61f6132b10a7a7dedf86ab3ebd949aea6"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/storage.py",
+    "bytes": 5931,
+    "sha256": "62d8f42d93416b45489e94f264edbc673814bed075c9a803580faac9f5de07f2"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/tui.py",
+    "bytes": 1742,
+    "sha256": "fc71525ba685c0851995f8941a5dbe2af6c6e70f229021e27a0618b71a9580e1"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "src/projectdock/validation.py",
+    "bytes": 6411,
+    "sha256": "f7898d3ffa6eeafa5c814a2394d3791dcd5693fb1daa5743cd4b4853712963d9"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/conftest.py",
+    "bytes": 497,
+    "sha256": "a38a0a56d0249906c463ae3e80a33f4bda47ad1c691da78e03df76d3e6fd0964"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/installer-harness.ps1",
+    "bytes": 2220,
+    "sha256": "807936adf32111d3668dc6f62cc1d3dac39cadcadabdf6efab2ea1b94cda4ee3"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/test_cli.py",
+    "bytes": 1247,
+    "sha256": "ac4bcaa7580942062d34b65a9387bcc472da591d107ef7c5798cf3b8c4f966e1"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/test_compatibility.py",
+    "bytes": 3816,
+    "sha256": "99486e9206f671454b8a5251a2ddfed303309cea58bf02f996e8852497e1c35f"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/test_core.py",
+    "bytes": 8325,
+    "sha256": "4a5f17b0f22b5659261256da40755f162046b0b1adcb4fed4dfbbc99992d1bb0"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/test_installer.py",
+    "bytes": 784,
+    "sha256": "eae4a9f9819815df69bd9cbcaaa5851733ff0c2cb3c5c7471bfa10c8c17f603d"
+  },
+  {
+    "project": "ProjectDock",
+    "path": "tests/test_regressions.py",
+    "bytes": 7557,
+    "sha256": "4bb8d3ca4ae8f6d9bda83a41ebdf0dd36e9bcd5dd650fc592c60f550b159cf0e"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/__init__.py",
+    "bytes": 33,
+    "sha256": "c62038d4ae091f808a198309971b69658f92f0b95988e8df5de9e4997be55988"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/actions.py",
+    "bytes": 1978,
+    "sha256": "59acefb24c9369924fa39febb5bc5c1f370cda96a23d85eb5ee7d1603f598324"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/api.py",
+    "bytes": 22024,
+    "sha256": "b933e0bee05027fbb1c919748afb770844d4e967a734c0d75ec6f4295df017ff"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/project.py",
+    "bytes": 2184,
+    "sha256": "3dfb550e714c8cc1a9debd09117a60dae0b5156fd49d222d7e6532e3630a648a"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/project_worker.py",
+    "bytes": 1235,
+    "sha256": "09c39702c89ed7ed7f03bc215beb2c91c3d8caa269e9dcdefa622a7ade88e240"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/scaffolder.py",
+    "bytes": 3360,
+    "sha256": "2b296b75990cc1f1c22e20dc61e8199f3c4cb2003a00d5d56ddfc3d4645abe77"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/settings.py",
+    "bytes": 11124,
+    "sha256": "e3d2d644532c459cb7b3837b14b54d7f76bac8c93501c56e3dd19678aaffd135"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "app/templates.py",
+    "bytes": 1759,
+    "sha256": "b8b4a4f060c6d948f2a54e6fbfbb3e86089d651031253003337febc72ef8bde6"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "data/ProjectManager/language.json",
+    "bytes": 6307,
+    "sha256": "2589b844a95eaa6c8ac386a762d6cccf60741f7ad0ce0330e5608fc0140839fe"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "data/ProjectManager/libraries_pip.json",
+    "bytes": 1300,
+    "sha256": "54c293a4f33b73efe18babb9430b3eb0477d8cb43577fab095a685fefcd24c23"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "data/ProjectManager/main.txt",
+    "bytes": 102,
+    "sha256": "79b588435e46dc76352f8981bc8d45b35bc02e14743ad1be65ba1f35579ea6a6"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "data/ProjectManager/options.config",
+    "bytes": 68,
+    "sha256": "2a2f3196185361cfffcc9cf3245afe5fd25e981b4ab48da38d129bce2a2b4377"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "data/ProjectManager/preferences.settings",
+    "bytes": 89,
+    "sha256": "567e0152c29808d40497f0f91f8c5757e0c0aa5823e962e0b6cacbfd71133f24"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "gui/index.html",
+    "bytes": 26025,
+    "sha256": "7edc912468f9f4f9cd7abc0728019484ac9f9f5108bddf1b70faee56a202f8c5"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "installer.py",
+    "bytes": 2163,
+    "sha256": "276f0d78bd8988ce621837292eaf0b6d9e8cc7b7ccf1932977845228fe3af57b"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "launcher.cmd",
+    "bytes": 303,
+    "sha256": "2b113b34eb134415d8c2bd000d7bb35cb349dadab4be082aea06ea917dbc742c"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "main.py",
+    "bytes": 4165,
+    "sha256": "1372842395b6fe294c483206a5efe5598edbd56542f06d9a15f5af23d6de1ed8"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "requirements.txt",
+    "bytes": 32,
+    "sha256": "7b40096767cd0a5f72ae82499127174b01cdf3d4e7716a31e6042a51f8eed0a4"
+  },
+  {
+    "project": "ProjectManajer",
+    "path": "run.cmd",
+    "bytes": 634,
+    "sha256": "3ff5e06fc8d50ae123ed4eb6d86e11af731d49e7b255afac06afa85851731810"
+  },
+  {
+    "project": "program",
+    "path": "main.py",
+    "bytes": 404,
+    "sha256": "9a31937477b561d79ac848436b2622c875d176f55feb04dc58108c09e968d6d3"
+  },
+  {
+    "project": "program",
+    "path": "src/__init__.py",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "project": "program",
+    "path": "src/calendar.pt.py",
+    "bytes": 734,
+    "sha256": "ca49c98044ab836a759adc681971cdb433da4797d9e6b13a3ca1bb76cd0433fa"
+  },
+  {
+    "project": "program",
+    "path": "src/database.py",
+    "bytes": 1271,
+    "sha256": "41be4ffb407ba4e100f37cf17c76aca6bfeabcd5e885eb8bd507822307fdbc59"
+  },
+  {
+    "project": "program",
+    "path": "src/elements.py",
+    "bytes": 3856,
+    "sha256": "916000886c0344e53acd71a7721740970660137c080792d5f258e1252ebb1395"
+  },
+  {
+    "project": "program",
+    "path": "src/error.py",
+    "bytes": 244,
+    "sha256": "0f3cc3778a6d992d9024389b90ffba5f87abd5f6876af6dd800bab658bf79de9"
+  },
+  {
+    "project": "program",
+    "path": "src/folders.py",
+    "bytes": 402,
+    "sha256": "231d8c4052b242b64aeb6361418f56132bf52ed5bd76a98eebbe5997593f98c5"
+  },
+  {
+    "project": "program",
+    "path": "src/images.py",
+    "bytes": 146,
+    "sha256": "dcee193a575eaf4d12038dfabdb6a809f2a52767a7742c759fa39d778e341600"
+  },
+  {
+    "project": "program",
+    "path": "src/stock.py",
+    "bytes": 569,
+    "sha256": "73d10720ae4d8c22ecb5e310c5f71fe5064406ea04677f1e5ecfcd317f1c03b5"
+  },
+  {
+    "project": "program",
+    "path": "web.py",
+    "bytes": 575,
+    "sha256": "7c7f617267c428d21a66c6bacc53863f31ea62441d71dc8592a8dfa7354d6deb"
+  }
+]

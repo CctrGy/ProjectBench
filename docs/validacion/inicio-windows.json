@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "application_version": "0.1.1",
+  "checks": {
+    "pytest_passed": 36,
+    "ruff": "passed",
+    "hidden_backend_and_web": "passed",
+    "duplicate_supervisor_lock": "passed",
+    "graceful_shutdown": "passed",
+    "scheduled_task_enable_disable_enable": "passed",
+    "native_process_recovery_seconds": 60,
+    "live_database_integrity": true
+  },
+  "installed_configuration": {
+    "trigger": "current_user_logon",
+    "background": true,
+    "opens_browser": false,
+    "port": 8765,
+    "listen_address": "127.0.0.1",
+    "execution_time_limit": "unlimited",
+    "restart_task_every": "1 minute if not already running",
+    "windows_password_stored": false
+  },
+  "test_data": "isolated database; no test inventory written to daily database",
+  "physical_reboot_tested": false
+}

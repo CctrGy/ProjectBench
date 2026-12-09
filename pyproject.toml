@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "projectbench"
+version = "0.1.1"
+description = "Backend del taller de proyectos e inventario electrónico"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.165,<1", "uvicorn>=0.56,<1", "git-big-picture==1.4.2", "qrcode==8.2", "zeroconf==0.154.1", "ifaddr==0.2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "httpx2>=2,<3", "ruff>=0.9,<1"]
+
+[project.scripts]
+projectbench = "projectbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+projectbench = ["migrations/*.sql", "web/*.html", "web/*.css", "web/*.js", "web/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110

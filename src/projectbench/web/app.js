@@ -155,10 +155,30 @@
     };
     return values;
   }
+  const moduleViews = [
+    ["icons-xl", "Iconos muy grandes", "▦"],
+    ["icons-lg", "Iconos grandes", "▦"],
+    ["icons-md", "Iconos medianos", "▦"],
+    ["icons-sm", "Iconos pequeños", "▦"],
+    ["list", "Lista", "☷"],
+    ["details", "Detalles", "☷"],
+    ["tiles", "Mosaicos", "▤"],
+    ["content", "Contenido", "▤"],
+  ];
+  function savedModuleView(catalog = "modules") {
+    try {
+      const value = localStorage.getItem(`projectbench.${catalog}.view`);
+      return moduleViews.some(([key]) => key === value) ? value : "tiles";
+    } catch {
+      return "tiles";
+    }
+  }
   const state = {
     page: "resumen",
     ready: false,
     showArchived: false,
+    moduleView: savedModuleView(),
+    projectView: savedModuleView("projects"),
     projectMaterials: null,
     summary: {},
     projects: [],
@@ -252,6 +272,8 @@
         );
         error.code = data?.error?.code;
         error.status = response.status;
+        if (response.status === 401 && !path.startsWith("/api/v1/auth/"))
+          accountManager.expired().catch(() => {});
         throw error;
       }
       return data;
@@ -351,6 +373,7 @@
     else document.documentElement.style.removeProperty("--radius");
   }
   async function hello(reason = "Cliente identificado") {
+    if (!accountManager.authenticated() || !accountManager.can("system.read")) return;
     state.caps = capabilities();
     if (helloBusy) {
       queuedHello = true;
@@ -382,22 +405,24 @@
     if (loadPromise) return loadPromise;
     loadPromise = (async () => {
       try {
+        const identity = await accountManager.refresh();
+        if (!identity.authenticated) { accountManager.loginScreen(); return; }
         const data = await Promise.all([
-          api("/api/v1/summary"),
-          all("/api/v1/projects"),
+          accountManager.optional("system.read",()=>api("/api/v1/summary"),{}),
+          accountManager.optional("project.read",()=>all("/api/v1/projects"),[]),
           Promise.all([
-            all("/api/v1/variants"),
-            all("/api/v1/variants?archived=true"),
+            accountManager.optional("inventory.read",()=>all("/api/v1/variants"),[]),
+            accountManager.optional("inventory.read",()=>all("/api/v1/variants?archived=true"),[]),
           ]).then(([active, archived]) => [...active, ...archived]),
-          api("/api/v1/locations"),
-          api("/api/v1/conditions"),
-          api("/api/v1/balances"),
-          api("/api/v1/movements?limit=1000"),
-          api("/api/v1/events?limit=1000&latest=true"),
-          api("/api/v1/health"),
-          api("/api/v1/settings/preferences"),
-          api("/api/v1/settings/theme"),
-          api("/api/v1/settings/locale"),
+          accountManager.optional("inventory.read",()=>api("/api/v1/locations"),[]),
+          accountManager.optional("inventory.read",()=>api("/api/v1/conditions"),[]),
+          accountManager.optional("inventory.read",()=>api("/api/v1/balances"),[]),
+          accountManager.optional("inventory.read",()=>api("/api/v1/movements?limit=1000"),{items:[]}),
+          accountManager.optional("activity.read",()=>api("/api/v1/events?limit=1000&latest=true"),[]),
+          accountManager.optional("system.read",()=>api("/api/v1/health"),{application_version:"0.1.1"}),
+          accountManager.optional("settings.read",()=>api("/api/v1/settings/preferences"),{value:{}}),
+          accountManager.optional("settings.read",()=>api("/api/v1/settings/theme"),{value:{}}),
+          accountManager.optional("settings.read",()=>api("/api/v1/settings/locale"),{value:{}}),
         ]);
         [
           state.summary,
@@ -425,6 +450,7 @@
         render();
         $("view").setAttribute("aria-busy", "false");
       } catch (error) {
+        if (error.status === 401) { await accountManager.expired(); return; }
         connection(false, error.message);
         if (!state.ready)
           $("view").innerHTML = empty(
@@ -442,7 +468,9 @@
     return loadPromise;
   }
   function button(text, action, id = "", style = "") {
-    return `<button class="button ${style}" data-action="${action}" data-id="${esc(id)}" type="button">${esc(text)}</button>`;
+    const permission = actionPermission(action);
+    const disabled = permission && !accountManager.can(permission);
+    return `<button class="button ${style}" data-action="${action}" data-id="${esc(id)}" type="button" ${disabled ? 'disabled title="Tu cuenta no tiene permiso para esta acción"' : ""}>${esc(text)}</button>`;
   }
   function empty(title, message, action, text) {
     return `<div class="empty"><div class="empty-symbol">⌘</div><h2>${esc(title)}</h2><p>${esc(message)}</p>${action ? button(text, action, "", "primary") : ""}</div>`;
@@ -464,8 +492,13 @@
       ],
       ["almacen", "▤", t("warehouse.title", "Almacén"), ""],
       ["movimientos", "⇄", t("movements.title", "Movimientos"), ""],
+      ["cuentas", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>', t("accounts.title", "Cuentas"), ""],
+      ["permisos", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>', t("permissions.title", "Permisos"), ""],
+      ["settings", "⚙", "Settings", ""],
     ];
+    const requiredNavigation = {proyectos:"project.read",modulos:"inventory.read",almacen:"inventory.read",movimientos:"inventory.read",cuentas:"account.manage",permisos:"permission.manage",settings:"settings.read"};
     const html = entries
+      .filter(([key]) => !requiredNavigation[key] || accountManager.can(requiredNavigation[key]))
       .map(
         ([key, symbol, title, count]) =>
           `<a href="#${key}" class="nav-link ${state.page === key ? "active" : ""}" ${state.page === key ? 'aria-current="page"' : ""}><span class="nav-symbol" aria-hidden="true">${symbol}</span>${esc(title)}${count !== "" ? `<span class="nav-count">${count}</span>` : ""}</a>`,
@@ -473,8 +506,10 @@
       .join("");
     $("desktopNav").innerHTML = html;
     $("mobileNav").innerHTML = html;
+    if ($("mobileNav").getClientRects().length)
+      $("mobileNav").querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
     $("crumb").textContent =
-      entries.find((x) => x[0] === state.page)?.[2] || "Resumen";
+      ({cuenta:"Mi cuenta",acceso:"Iniciar sesión"})[state.page] || entries.find((x) => x[0] === state.page)?.[2] || "Resumen";
   }
   function heading(kicker, title, subtitle, action, text) {
     return `<section class="heading"><div><div class="eyebrow">${esc(kicker)}</div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${action ? button(text, action, "", "primary") : ""}</section>`;
@@ -521,6 +556,46 @@
       .join(
         "",
       )}${variant.specs?.voltage !== null ? `<span class="tag">${esc(variant.specs.voltage)} V</span>` : ""}</div><div class="stock-pills"><span><strong>${totals.available}</strong>Disponibles</span><span><strong>${totals.used}</strong>En proyectos</span><span><strong>${totals.total}</strong>Total</span></div><div class="card-actions">${button("Ver módulo", "module-detail", variant.id, "small primary")}${button("Ver stock", "module-stock", variant.id, "small")}${button("Añadir stock", "stock-add", variant.id, "small primary")}${button("Mover", "move-module", variant.id, "small")}</div></article>`;
+  }
+  function moduleViewPicker(catalog = "modules") {
+    const selected = catalog === "projects" ? state.projectView : state.moduleView;
+    const current = moduleViews.find(([key]) => key === selected);
+    return `<div class="module-view-toolbar"><span class="module-view-label">Presentación del catálogo</span><details class="module-view-picker"><summary><span aria-hidden="true">${current[2]}</span> Vista: ${current[1]}</summary><fieldset class="module-view-options"><legend>Elegir vista de ${catalog === "projects" ? "proyectos" : "módulos"}</legend>${moduleViews.map(([key, title, icon]) => `<label><input type="radio" name="${catalog}-view" value="${key}" ${selected === key ? "checked" : ""}><span aria-hidden="true">${icon}</span><span>${title}</span></label>`).join("")}</fieldset></details></div>`;
+  }
+  function projectName(project) {
+    return `<button type="button" class="module-name" data-action="project-detail" data-id="${esc(project.id)}">${esc(project.name)}</button>`;
+  }
+  function projectCollection(items) {
+    const mode = state.projectView;
+    if (!items.length) return empty("Aquí empieza tu próximo proyecto", state.query || state.filter ? "Prueba con otros términos o un estado diferente." : "Registra una carpeta y organiza sus partes, materiales y documentos.", state.query || state.filter ? null : "project-new", "Crear proyecto");
+    if (mode === "details") return `<div class="card table-wrap module-details"><table class="data-table"><caption class="sr-only">Proyectos: vista de detalles</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Versión</th><th scope="col">Ámbito</th><th scope="col">Carpeta</th><th scope="col">Acciones</th></tr></thead><tbody>${items.map((p) => `<tr><th scope="row">${projectName(p)}</th><td>${esc(label(p.status))}</td><td>${esc(fmtVersion(p.version))}</td><td>${esc(classificationSummary(p))}</td><td>${esc(p.root_path)}</td><td>${projectQuickActions(p)}</td></tr>`).join("")}</tbody></table></div>`;
+    if (mode === "tiles") return `<div class="project-grid module-collection" data-module-view="tiles">${items.map(projectCard).join("")}</div>`;
+    return `<div class="module-collection" data-module-view="${mode}">${items.map((p) => `<article class="card module-item"><div class="record-icon" aria-hidden="true">▱</div><div class="module-item-info"><h2>${projectName(p)}</h2><p class="module-reference">${esc(classificationSummary(p))} · ${esc(fmtVersion(p.version))}</p>${mode === "content" ? `<p class="module-description">${esc(p.description || "Sin descripción registrada")}</p><p class="module-location">${esc(p.root_path)}</p><p class="module-location">${esc(classificationOf(p).deliverables.map(label).join(" / ") || "Tipos de parte por definir")} · ${esc(classificationOf(p).languages.join(", ") || "Lenguajes sin indicar")}</p>` : ""}</div><div class="module-item-stock"><span>${esc(label(p.status))}</span></div><details class="module-action-menu"><summary aria-label="Acciones para ${esc(p.name)}">Acciones</summary><div class="module-action-options">${projectQuickActions(p)}</div></details></article>`).join("")}</div>`;
+  }
+  function moduleLocations(variant) {
+    const names = unique(state.balances.filter((row) => row.variant_id === variant.id && row.quantity > 0).map((row) => locationName(row.location_id)));
+    return names.join(", ") || variant.metadata?.reported_location || "Sin ubicación";
+  }
+  function moduleName(variant) {
+    return `<button type="button" class="module-name" data-action="module-detail" data-id="${esc(variant.id)}">${esc(variant.name)}</button>${variant.archived ? '<span class="tag">Archivado</span>' : ""}`;
+  }
+  function moduleActionMenu(variant) {
+    return `<details class="module-action-menu"><summary aria-label="Acciones para ${esc(variant.name)}">Acciones</summary><div class="module-action-options">${button("Ver módulo", "module-detail", variant.id, "small")}${button("Ver stock", "module-stock", variant.id, "small")}${button("Añadir stock", "stock-add", variant.id, "small")}${button("Mover", "move-module", variant.id, "small")}</div></details>`;
+  }
+  function moduleCollection(items) {
+    const mode = state.moduleView;
+    if (!items.length) return empty("Da un lugar a tus componentes", state.query || state.filter ? "Prueba con otra búsqueda o categoría." : "Empieza por una placa, un chip o un módulo de tu taller.", state.query || state.filter ? null : "module-new", "Registrar módulo");
+    if (mode === "details") {
+      return `<div class="card table-wrap module-details"><table class="data-table"><caption class="sr-only">Módulos y componentes: vista de detalles</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Fabricante / referencia</th><th scope="col">Categoría</th><th scope="col">Ubicación</th><th scope="col">Disponibles</th><th scope="col">En proyectos</th><th scope="col">Total</th><th scope="col">Acciones</th></tr></thead><tbody>${items.map((variant) => {
+        const totals = stock(variant.id);
+        return `<tr><th scope="row">${moduleName(variant)}</th><td>${esc([variant.manufacturer, variant.part_number].filter(Boolean).join(" · ") || "Sin referencia")}</td><td>${esc(variant.category || "Sin categoría")}</td><td>${esc(moduleLocations(variant))}</td><td class="module-number">${totals.available}</td><td class="module-number">${totals.used}</td><td class="module-number">${totals.total}</td><td><div class="module-table-actions">${button("Ver stock", "module-stock", variant.id, "small")}${button("Añadir stock", "stock-add", variant.id, "small")}${button("Mover", "move-module", variant.id, "small")}</div></td></tr>`;
+      }).join("")}</tbody></table></div>`;
+    }
+    if (mode === "tiles") return `<div class="module-grid module-collection" data-module-view="tiles">${items.map(moduleCard).join("")}</div>`;
+    return `<div class="module-collection" data-module-view="${mode}">${items.map((variant) => {
+      const totals = stock(variant.id);
+      return `<article class="card module-item"><div class="record-icon" aria-hidden="true">▧</div><div class="module-item-info"><h2>${moduleName(variant)}</h2><p class="module-reference">${esc([variant.manufacturer, variant.part_number].filter(Boolean).join(" · ") || "Sin referencia")}</p>${mode === "content" ? `<p class="module-description">${esc(variant.description || "Sin descripción registrada")}</p><p class="module-location">${esc(variant.category || "Sin categoría")} · ${esc(moduleLocations(variant))}</p>` : ""}</div><div class="module-item-stock"><span><strong>${totals.total}</strong> unidades</span>${mode === "content" ? `<span>${totals.available} disponibles · ${totals.used} en proyectos</span>` : ""}</div>${moduleActionMenu(variant)}</article>`;
+    }).join("")}</div>`;
   }
   const eventTitles = {
     "project.run.started": "Ejecución iniciada",
@@ -612,25 +687,19 @@
           "project-new",
           "+ Nuevo proyecto",
         ) +
-        `<div class="searchbar"><input class="search" id="search" type="search" placeholder="Buscar por nombre, carpeta o descripción…" aria-label="Buscar proyectos" value="${esc(state.query)}"><select id="filter" aria-label="Estado del proyecto">${options([["", "Todos los estados"], ...unique([...state.projects.map((p) => p.status), "active", "inactive", "paused"]).map((x) => [x, label(x)])], state.filter)}</select><span class="search-count">${found.length} proyectos</span></div><div class="project-grid">${
-          found
-            .slice(state.pageNumber * 24, (state.pageNumber + 1) * 24)
-            .map(projectCard)
-            .join("") ||
-          empty(
-            "Aquí empieza tu próximo proyecto",
-            state.query
-              ? "Prueba con otros términos de búsqueda."
-              : "Registra una carpeta y organiza sus partes, materiales y documentos.",
-            state.query ? null : "project-new",
-            "Crear proyecto",
-          )
-        }</div>` +
+        `<div class="searchbar"><input class="search" id="search" type="search" placeholder="Buscar por nombre, carpeta o descripción…" aria-label="Buscar proyectos" value="${esc(state.query)}"><select id="filter" aria-label="Estado del proyecto">${options([["", "Todos los estados"], ...unique([...state.projects.map((p) => p.status), "active", "inactive", "paused"]).map((x) => [x, label(x)])], state.filter)}</select><span class="search-count" role="status">${found.length} proyectos</span></div>` +
+        moduleViewPicker("projects") +
+        projectCollection(found.slice(state.pageNumber * 24, (state.pageNumber + 1) * 24)) +
         pagination(found.length);
       return;
     }
     if (state.page === "almacen") {
       renderWarehouse();
+      return;
+    }
+    if (["cuentas", "permisos", "cuenta", "acceso"].includes(state.page)) {
+      document.title = `${({cuentas:"Cuentas",permisos:"Permisos",cuenta:"Mi cuenta",acceso:"Iniciar sesión"})[state.page]} · ProjectBench`;
+      accountManager.render(view, state.page);
       return;
     }
     if (state.page === "modulos") {
@@ -649,20 +718,9 @@
           "module-new",
           "+ Nuevo módulo",
         ) +
-        `<div class="searchbar"><input class="search" id="search" type="search" aria-label="Buscar módulos" placeholder="Buscar referencia, fabricante, etiquetas o especificaciones…" value="${esc(state.query)}"><select id="filter" aria-label="Categoría">${options([["", "Todas las categorías"], ...unique(state.variants.map((v) => v.category).filter(Boolean)).map((x) => [x, x])], state.filter)}</select><label class="check-field"><input type="checkbox" id="showArchived" ${state.showArchived ? "checked" : ""}>Archivados también</label><span class="search-count">${found.length} variantes</span></div><div class="module-grid">${
-          found
-            .slice(state.pageNumber * 24, (state.pageNumber + 1) * 24)
-            .map(moduleCard)
-            .join("") ||
-          empty(
-            "Da un lugar a tus componentes",
-            state.query
-              ? "Prueba con otra búsqueda."
-              : "Empieza por una placa, un chip o un módulo de tu taller.",
-            state.query ? null : "module-new",
-            "Registrar módulo",
-          )
-        }</div>` +
+        `<div class="searchbar"><input class="search" id="search" type="search" aria-label="Buscar módulos" placeholder="Buscar referencia, fabricante, etiquetas o especificaciones…" value="${esc(state.query)}"><select id="filter" aria-label="Categoría">${options([["", "Todas las categorías"], ...unique(state.variants.map((v) => v.category).filter(Boolean)).map((x) => [x, x])], state.filter)}</select><label class="check-field"><input type="checkbox" id="showArchived" ${state.showArchived ? "checked" : ""}>Archivados también</label><span class="search-count" role="status">${found.length} variantes</span></div>` +
+        moduleViewPicker() +
+        moduleCollection(found.slice(state.pageNumber * 24, (state.pageNumber + 1) * 24)) +
         pagination(found.length);
       return;
     }
@@ -890,21 +948,30 @@
   }
   async function projectForm(id) {
     const project = id ? await api("/api/v1/projects/" + id) : null;
+    let storage = { path: "" };
+    if (!project) {
+      try { storage = (await api("/api/v1/settings/project_path")).value; }
+      catch (error) { toast(error.message, true); }
+    }
     const current = project || {};
     const classification = classificationOf(current, true);
     openModal(
       project ? "Editar proyecto" : "Nuevo proyecto",
-      `<form id="recordForm" class="form-grid">${field("name", "Nombre del proyecto", current.name || "", "text", 'required maxlength="500"')}${classificationFields(classification)}${field("root_path", "Carpeta raíz en este ordenador", current.root_path || "", "text", "required", true)}${selectField(
+      `<form id="recordForm" class="form-grid">${field("name", "Nombre del proyecto", current.name || "", "text", 'required maxlength="500"')}${classificationFields(classification)}${project ? "" : selectField("folder_mode", "Carpeta del proyecto", [["create", "Crear carpeta nueva"], ["existing", "Incorporar carpeta existente"]], storage.path ? "create" : "existing")}${field("root_path", "Carpeta raíz en este ordenador", current.root_path || "", "text", "required", true)}${selectField(
         "status",
         "Estado del proyecto",
         unique(
           ["active", "inactive", "paused", current.status].filter(Boolean),
         ).map((value) => [value, label(value)]),
         current.status || "active",
-      )}${field("current_version", "Versión registrada", fmtVersion(current.version), "text", "disabled")}${textarea("description", "Descripción", current.description || "")}<p id="detectedProjectVersion" class="notice field full" hidden></p><div class="actions field full">${button("Detectar datos de .project", "project-detect", "", "small")}</div><p class="notice field full">La versión registrada se gestiona por separado, con revisión y confirmación.</p></form>`,
+      )}${field("current_version", "Versión registrada", fmtVersion(current.version), "text", "disabled")}${textarea("description", "Descripción", current.description || "")}<p id="detectedProjectVersion" class="notice field full" hidden></p><div class="actions field full">${button("Detectar datos de .project", "project-detect", "", "small")}</div><p class="notice field full">Al registrar la carpeta se crea .project con la ficha y la lista de ensamblaje. Si ya hay metadatos, podrás revisarlos y cargarlos. La versión registrada se gestiona por separado, con revisión y confirmación.</p></form>`,
       async (form) => {
         const values = dataOf(form),
           classification = classificationValues(form);
+        if (!project) {
+          values.create_folder = values.folder_mode === "create";
+          delete values.folder_mode;
+        }
         delete values.domains;
         delete values.deliverables;
         delete values.languages;
@@ -926,11 +993,33 @@
           body: values,
         });
         await saved(project ? "Proyecto actualizado." : "Proyecto registrado.");
-        if (!id && detectedProject) await projectDetail(result.id, "metadatos");
+        if (!id && (detectedProject || result.metadata_sync?.pending)) {
+          await projectDetail(result.id, "metadatos");
+          if (result.metadata_sync?.pending)
+            toast(
+              result.metadata_sync.error ||
+                "Revisa la sincronización de .project.",
+              true,
+            );
+        }
       },
     );
+    if (!project) {
+      const name = $("f-name"), root = $("f-root_path"), mode = $("f-folder_mode");
+      const propose = () => {
+        root.readOnly = mode.value === "create";
+        if (root.readOnly) {
+          const separator = storage.path.includes("\\") ? "\\" : "/";
+          root.value = storage.path.replace(/[\\/]+$/, "") + separator + name.value.trim();
+        }
+      };
+      mode.onchange = () => { root.value = ""; propose(); };
+      name.oninput = propose;
+      propose();
+    }
   }
   const projectTabs = [
+    "repositorios", "estabilidad", "estructura", "contratos",
     "resumen",
     "carpeta",
     "git",
@@ -991,7 +1080,7 @@
       $("crumb").textContent = project.name;
       document.title = `${project.name} · ProjectBench`;
       const parts = project.parts;
-      const projectBody = `<div class="actions">${button("Editar ficha", "project-edit", id, "small")}${button("Gestionar versión", "project-version", id, "small")}${button("Mover material", "movement-project", project.location_id, "small")}${button("Añadir documento", "document-project", id, "small")}</div><p class="notice">${esc(project.description || "Sin descripción.")}</p><h3 class="section-title">Partes del proyecto</h3>${parts.map((part) => `<div class="simple-row"><div class="row-main"><strong>${esc(part.name)}</strong><small>Ámbito: ${esc(classificationSummary(part))} · Tipo de parte: ${esc(label(part.kind))} · Lenguajes: ${esc(classificationOf(part).languages.join(", ") || "Sin indicar")} · Ruta: ${esc(part.relative_path)} · Versión: ${esc(fmtVersion(part.version))}</small></div>${button("Editar", "part-edit", part.id, "small")}${button("Versión", "part-version", part.id, "small")}</div>`).join("") || '<p class="notice">Añade el programa, firmware, PCB u otras partes del proyecto.</p>'}<form id="partForm" class="form-grid parts-form">${field("name", "Nombre de la parte", "", "text", "required")}${partTypeField()}${selectField("parent_id", "Parte superior", [["", "Proyecto general"], ...parts.map((part) => [part.id, part.name])])}${field("relative_path", "Ruta relativa", "", "text", 'required placeholder="firmware/sensor"')}${field("languages", "Lenguajes de esta parte", "", "text", 'placeholder="C, C++…"')}<button class="button" type="submit">Añadir parte</button></form><h3 class="section-title">Material necesario</h3><div class="table-wrap"><table class="data-table responsive"><thead><tr><th>Módulo</th><th>Necesario</th><th>En uso</th><th>Falta</th><th></th></tr></thead><tbody>${materials.needs.map((need) => `<tr><td data-label="Módulo">${esc(variantName(need.variant_id))}<small>${esc(parts.find((p) => p.id === need.part_id)?.name || "Proyecto general")}</small></td><td data-label="Necesario">${need.quantity}</td><td data-label="En uso">${need.in_use}</td><td data-label="Falta">${need.missing}</td><td>${button("Editar", "need-edit", need.id, "small")}${button("Quitar", "need-remove", need.id, "small")}<span hidden data-need-project="${need.id}">${esc(id)}</span></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Sin materiales definidos.</td></tr>'}</tbody></table></div><form id="needForm" class="inline-form">${selectField(
+      const projectBody = `<div class="actions">${button("Editar ficha", "project-edit", id, "small")}${button("Gestionar versión", "project-version", id, "small")}${button("Mover material", "movement-project", project.location_id, "small")}${button("Añadir documento", "document-project", id, "small")}</div><p class="notice">${esc(project.description || "Sin descripción.")}</p><h3 class="section-title">Partes del proyecto</h3>${parts.map((part) => `<div class="simple-row"><div class="row-main"><strong>${esc(part.name)}</strong><small>Ámbito: ${esc(classificationSummary(part))} · Tipo de parte: ${esc(label(part.kind))} · Lenguajes: ${esc(classificationOf(part).languages.join(", ") || "Sin indicar")} · Ruta: ${esc(part.relative_path)} · Versión: ${esc(fmtVersion(part.version))}</small></div>${button("Editar", "part-edit", part.id, "small")}${button("Versión", "part-version", part.id, "small")}</div>`).join("") || '<p class="notice">Añade el programa, firmware, PCB u otras partes del proyecto.</p>'}<form id="partForm" class="form-grid parts-form">${field("name", "Nombre de la parte", "", "text", "required")}${partTypeField()}${selectField("parent_id", "Parte superior", [["", "Proyecto general"], ...parts.map((part) => [part.id, part.name])])}${field("relative_path", "Ruta relativa", "", "text", 'required placeholder="firmware/sensor"')}${field("languages", "Lenguajes de esta parte", "", "text", 'placeholder="C, C++…"')}<button class="button" type="submit">Añadir parte</button></form><h3 class="section-title">Lista de ensamblaje</h3><div class="table-wrap"><table class="data-table responsive"><thead><tr><th>Módulo</th><th>Necesario</th><th>Asignado utilizable</th><th>Falta para montar</th><th></th></tr></thead><tbody>${materials.needs.map((need) => `<tr><td data-label="Módulo">${esc(variantName(need.variant_id))}<small>${esc(parts.find((p) => p.id === need.part_id)?.name || "Proyecto general")}</small></td><td data-label="Necesario">${need.quantity}</td><td data-label="Asignado utilizable">${need.in_use}</td><td data-label="Falta para montar">${need.missing}</td><td>${button("Editar", "need-edit", need.id, "small")}${button("Quitar", "need-remove", need.id, "small")}<span hidden data-need-project="${need.id}">${esc(id)}</span></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Sin materiales definidos.</td></tr>'}</tbody></table></div><form id="needForm" class="inline-form">${selectField(
         "variant_id",
         "Módulo",
         [
@@ -1000,7 +1089,7 @@
         ],
         "",
         "required",
-      )}${field("quantity", "Unidades", "1", "number", 'required min="1" step="1"')}${selectField("part_id", "Destino de la necesidad", [["", "Selecciona proyecto general o parte…"], ["__project__", "Proyecto general"], ...parts.map((p) => [p.id, p.name])], "", "required")}<button class="button" type="submit" ${!state.variants.length ? "disabled" : ""}>Añadir</button></form><p class="notice">Definir una necesidad no descuenta stock. Para montar o devolver piezas, registra un traslado.</p><h3 class="section-title">Material en uso</h3>${stockTable(materials.in_use)}<h3 class="section-title">Documentación</h3>${documentList(documents)}`;
+      )}${field("quantity", "Unidades", "1", "number", 'required min="1" step="1"')}${selectField("part_id", "Destino de la necesidad", [["", "Selecciona proyecto general o parte…"], ["__project__", "Proyecto general"], ...parts.map((p) => [p.id, p.name])], "", "required")}<button class="button" type="submit" ${!state.variants.length ? "disabled" : ""}>Añadir</button></form><p class="notice">Esta lista indica qué piezas necesita el ensamblaje y se conserva al desmontarlo. Para asignar o devolver piezas, registra un traslado de stock.</p><h3 class="section-title">Hardware asignado al prototipo</h3>${stockTable(materials.in_use)}<h3 class="section-title">Documentación</h3>${documentList(documents)}`;
       await workspace.render(project, materials, documents, projectBody, tab);
       if (
         requestId !== projectRequest ||
@@ -1761,6 +1850,7 @@
     ["tecnico", "Técnico"],
   ];
   function showOptions(tab = "general") {
+    if (!accountManager.can("settings.read")) { toast("Tu cuenta no tiene acceso a Settings.", true); return; }
     state.option = optionTabs.some(([key]) => key === tab) ? tab : "general";
     renderOptions();
     if (!$("optionsDialog").open) $("optionsDialog").showModal();
@@ -1788,7 +1878,7 @@
     $("optionsBody").setAttribute("aria-labelledby", "tab-" + pane);
     let html = "";
     if (pane === "general")
-      html = `<div class="option-panel"><section class="option-section"><h3>Vista y preferencias</h3><div class="form-grid"><label class="field" for="settingsLayout"><span>Distribución de la interfaz</span><select id="settingsLayout">${options(
+      html = `<div class="option-panel"><section class="option-section"><h3>Directorio de proyectos</h3><label class="field"><span>project_path · carpeta en el equipo servidor</span><input id="settingsProjectPath" type="text" value=""></label><div class="actions">${button("Guardar directorio", "save-project-path")}</div><p class="notice">Se propone una carpeta con el nombre del proyecto. Cambiar este directorio no mueve ni renombra proyectos registrados. La carpeta debe existir y permitir escritura.</p></section><section class="option-section"><h3>Vista y preferencias</h3><div class="form-grid"><label class="field" for="settingsLayout"><span>Distribución de la interfaz</span><select id="settingsLayout">${options(
         [
           ["auto", "Automática según pantalla"],
           ["compact", "Compacta"],
@@ -1808,7 +1898,13 @@
     $("optionsBody").innerHTML =
       html +
       '<div class="option-feedback" id="optionFeedback" role="status"></div>';
+    if (!accountManager.can("settings.manage")) {
+      $("optionsBody").querySelectorAll('#settingsLayout,#settingsProjectPath,#themeJson,#localeJson').forEach(element => {element.disabled=true;});
+    }
     updateDiagnostics();
+    if (pane === "general") api("/api/v1/settings/project_path").then((result) => {
+      if ($("settingsProjectPath")) $("settingsProjectPath").value = result.value.path;
+    }).catch((error) => optionFeedback(error.message, true));
     if (pane === "vinculacion") linking.render($("linkingPanel"));
     if (pane === "general")
       $("settingsLayout").onchange = async () => {
@@ -1967,7 +2063,19 @@
     );
   }
 
+  function actionPermission(action) {
+    if (["project-new","project-edit","project-files-sync","project-metadata","project-adopt-version","project-version","project-version-edit","part-version","part-edit","need-edit","need-remove","document-project","document-variant","project-publication"].includes(action)) return "project.update";
+    if (["project-tool","project-configure","project-run-stop","project-git-init","project-explorer"].includes(action)) return "tool.execute";
+    if (["movement-new","stock-add","module-stock","move-module","movement-project"].includes(action)) return "inventory.move";
+    if (["module-new","module-edit","condition-new","condition-edit","location-edit"].includes(action)) return "inventory.update";
+    if (["save-project-path","save-theme","reset-theme","save-locale"].includes(action)) return "settings.manage";
+    if (["backup","integrity"].includes(action)) return action === "backup" ? "backup.manage" : "system.read";
+    if (action === "import-preview") return "exchange.manage";
+    return null;
+  }
+  const accountManager = window.createAccountManager({api,esc,view:()=>$("view"),toast});
   const actions = {
+    "account-options": () => { location.hash = "#cuenta"; },
     options: () => showOptions(),
     "close-options": () => {
       linking.cancel();
@@ -2009,8 +2117,18 @@
       const [id, action] = value.split("|");
       return workspace.runForm(id, action);
     },
+    "save-project-path": async () => {
+      try {
+        const result = await api("/api/v1/settings/project_path", {
+          method: "PUT", body: { path: $("settingsProjectPath").value },
+        });
+        $("settingsProjectPath").value = result.value.path;
+        optionFeedback("Directorio guardado. Los proyectos existentes conservan sus rutas.");
+      } catch (error) { optionFeedback(error.message, true); }
+    },
     "project-configure": (id) => workspace.configure(id),
     "project-publication": (id) => workspace.publicationEdit(id),
+    "project-files-sync": (id) => workspace.syncFiles(id),
     "project-metadata": (value) => workspace.metadataOperation(value),
     "project-adopt-version": (value) => workspace.adoptVersion(value),
     "project-git-init": (id) => workspace.initializeRepository(id),
@@ -2197,6 +2315,8 @@
     const element = event.target.closest("[data-action]");
     if (!element || element.disabled) return;
     event.preventDefault();
+    const required = actionPermission(element.dataset.action);
+    if (required && !accountManager.can(required)) { toast("Tu cuenta no tiene permiso para esta acción.", true); return; }
     const handler = actions[element.dataset.action];
     if (!handler) return;
     try {
@@ -2218,6 +2338,18 @@
   });
   document.addEventListener("change", (event) => {
     const input = event.target;
+    if (["modules-view", "projects-view"].includes(input.name) && moduleViews.some(([key]) => key === input.value)) {
+      const catalog = input.name === "projects-view" ? "projects" : "modules";
+      state[catalog === "projects" ? "projectView" : "moduleView"] = input.value;
+      try {
+        localStorage.setItem(`projectbench.${catalog}.view`, input.value);
+      } catch {
+        // The selected view still works when browser storage is unavailable.
+      }
+      render();
+      document.querySelector(".module-view-picker summary")?.focus();
+      return;
+    }
     if (
       input.name === "deliverables" &&
       input.checked &&
@@ -2275,11 +2407,13 @@
       return;
     }
 
+    if (page === "acceso" || !accountManager.authenticated()) { accountManager.loginScreen(); return; }
+    if (page === "settings") { showOptions(); return; }
     if (page.startsWith("proyecto/")) {
       const [, id, requestedTab] = page.split("/");
       state.page = "proyecto";
       state.projectId = id;
-      state.projectTab = projectTabs.includes(requestedTab)
+      state.projectTab = projectTabs.includes(requestedTab) || /^seccion-[a-z][a-z0-9_-]{0,47}$/.test(requestedTab || "")
         ? requestedTab
         : "resumen";
       render();
@@ -2289,7 +2423,7 @@
         );
       return;
     }
-    state.page = ["resumen", "proyectos", "modulos", "movimientos"].includes(
+    state.page = ["resumen", "proyectos", "modulos", "movimientos", "cuentas", "permisos", "cuenta", "acceso"].includes(
       page,
     )
       ? page
@@ -2325,12 +2459,14 @@
     if ($("modalSubmit").disabled) event.preventDefault();
   });
   setInterval(() => {
-    if (!document.hidden) hello("");
+    if (!document.hidden && accountManager.authenticated() && accountManager.can("system.read")) hello("");
   }, 15000);
   setInterval(() => {
     if (
       !document.hidden &&
       state.page !== "proyecto" &&
+      !["cuenta", "cuentas", "permisos", "acceso"].includes(state.page) &&
+      accountManager.authenticated() &&
       !$("recordDialog").open &&
       !$("optionsDialog").open &&
       !document.querySelector('#locationForm[data-dirty="true"]') &&
@@ -2339,11 +2475,11 @@
     )
       loadData({ quiet: true }).catch(() => {});
   }, 30000);
-  navigate();
-  loadData()
-    .then(() => {
-      hello();
-      if (location.hash.startsWith("#proyecto/")) navigate();
-    })
-    .catch(() => {});
+  accountManager.start().then(async ready => {
+    if (!ready) return;
+    navigate();
+    await loadData();
+    if (accountManager.can("system.read")) hello();
+    if (location.hash.startsWith("#proyecto/")) navigate();
+  }).catch(error => { $("view").textContent = error.message; });
 })();

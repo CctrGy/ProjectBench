@@ -55,7 +55,8 @@ def test_project_files_are_confined_and_downloaded_as_attachments(client, projec
     value = project(client, project_root)
     endpoint = f"/api/v1/projects/{value['id']}"
     listing = client.get(endpoint + "/files").json()
-    assert listing["entries"][0]["name"] == file.name
+    assert any(entry["name"] == file.name for entry in listing["entries"])
+    assert any(entry["name"] == ".project" and entry["directory"] for entry in listing["entries"])
     assert client.get(endpoint + "/file-preview", params={"path": file.name}).json()["text"] == "Contenido QA"
     download = client.get(endpoint + "/file", params={"path": file.name})
     assert download.status_code == 200 and "attachment" in download.headers["content-disposition"]

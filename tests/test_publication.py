@@ -41,7 +41,7 @@ def test_contract_and_identity(client, project_root):
     body["publication"]["project_id"] = "different"
     assert client.put(endpoint, json=body).status_code == 400
     assert not (project_root / ".web").exists()
-    (project_root / ".project").mkdir()
+    (project_root / ".project").mkdir(exist_ok=True)
     (project_root / ".project/projectbench.json").write_text(json.dumps({"id": "portable-identity"}))
     draft = client.get(endpoint).json()
     assert draft["publication"]["project_id"] == "portable-identity"
@@ -77,15 +77,15 @@ def test_symlink_escape_is_rejected(client, project_root, tmp_path):
     assert not list(outside.iterdir())
 
 
-def test_projectbench_sources_and_schema():
-    root = Path(__file__).resolve().parents[1]
+def test_projectbench_publication_fixture_and_schema():
+    root = Path(__file__).resolve().parent / "fixtures/projectbench-publication"
     value = Publication.model_validate_json((root / ".web/publication.json").read_bytes())
     manifest = json.loads((root / ".project/projectbench.json").read_text(encoding="utf-8"))
     assert value.project_id == manifest["id"]
     assert value.slug == "ProjectBench"
     assert value.distribution.selected_release is None
     assert value.license is None
-    assert json.loads((root / "docs/proyectos/publication.schema.json").read_text(encoding="utf-8")) == Publication.model_json_schema()
+    assert json.loads((root / "publication.schema.json").read_text(encoding="utf-8")) == Publication.model_json_schema()
     class Tools:
         def root(self, project_id):
             return {"id": manifest["id"]}, root

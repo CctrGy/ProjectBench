@@ -8,10 +8,12 @@ window.createGitGraphViewport = function (canvas, onZoom) {
     fit = 1,
     scale = 1,
     offset = { x: 0, y: 0 },
-    pinch = null;
+    pinch = null,
+    viewport = null;
   const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   function paint(next, anchor = null) {
     if (!image.naturalWidth || !canvas.clientWidth) return;
+    viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
     const point = anchor || {
       x: canvas.clientWidth / 2,
       y: canvas.clientHeight / 2,
@@ -142,7 +144,15 @@ window.createGitGraphViewport = function (canvas, onZoom) {
     }
   });
   image.addEventListener("load", () => paint(zoom), { signal: events.signal });
-  const resize = new ResizeObserver(() => paint(zoom));
+  const resize = new ResizeObserver(() => {
+    // Content notifications with identical viewport dimensions must not refit
+    // the image or reset a user's pan position.
+    if (
+      viewport?.width === canvas.clientWidth &&
+      viewport?.height === canvas.clientHeight
+    ) return;
+    paint(zoom);
+  });
   resize.observe(canvas);
   if (image.complete) paint(1);
   return {

@@ -9,25 +9,33 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#101513" />
     <title>ProjectBench · Tu taller</title>
-    <link rel="stylesheet" href="/assets/app.css?v=0.1.1-review-20261209" />
+    <link
+      rel="stylesheet"
+      href="/assets/app.css?v=0.1.1-account-menu-20261210"
+    />
     <script
       defer
-      src="/assets/project-graph.js?v=0.1.1-review-20261209"
+      src="/assets/project-graph.js?v=0.1.1-git-viewport-20261210"
     ></script>
     <script
       defer
-      src="/assets/project-folder.js?v=0.1.1-review-20261209"
+      src="/assets/project-folder.js?v=0.1.1-workspace-20261210-r3"
     ></script>
     <script
       defer
-      src="/assets/project-tools-view.js?v=0.1.1-review-20261209"
+      src="/assets/project-tools-view.js?v=0.1.1-workspace-20261210-r3"
     ></script>
     <script
       defer
-      src="/assets/project-workspace.js?v=0.1.1-review-20261209"
+      src="/assets/project-structure.js?v=0.1.1-workspace-20261210-r3"
+    ></script>
+    <script
+      defer
+      src="/assets/project-workspace.js?v=0.1.1-workspace-20261210-r3"
     ></script>
     <script defer src="/assets/linking.js?v=0.1.1"></script>
-    <script defer src="/assets/app.js?v=0.1.1-review-20261209"></script>
+    <script defer src="/assets/accounts.js?v=20261211"></script>
+    <script defer src="/assets/app.js?v=0.1.1-accounts-20261211"></script>
   </head>
   <body>
     <div class="shell">
@@ -38,9 +46,6 @@
         <p class="eyebrow workspace-label">TU ESPACIO DE TRABAJO</p>
         <nav class="navigation" id="desktopNav"></nav>
         <div class="sidebar-footer">
-          <button class="nav-option" data-action="options">
-            <span>⚙</span> Configuración de ProjectBench
-          </button>
           <div class="version-line">
             <span class="live-dot"></span>Tu taller, conectado<span
               class="release"
@@ -60,11 +65,11 @@
               ><i></i><span>Conectando…</span></span
             ><button
               class="icon-button"
-              data-action="options"
-              aria-label="Abrir configuración de ProjectBench"
-              title="Configuración de ProjectBench"
+              data-action="account-options"
+              aria-label="Opciones de mi cuenta"
+              title="Opciones de mi cuenta"
             >
-              ⚙
+              👤
             </button>
           </div>
         </header>

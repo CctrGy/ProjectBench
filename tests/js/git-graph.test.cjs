@@ -6,7 +6,9 @@ function fixture() {
   const listeners = new Map(),
     imageEvents = new Map();
   let label = 0,
-    disconnected = false;
+    disconnected = false,
+    resizeCallback,
+    labelUpdates = 0;
   const add = (map, type, fn, options) => {
     map.set(type, fn);
     options.signal?.addEventListener("abort", () => map.delete(type));
@@ -43,6 +45,7 @@ function fixture() {
     ResizeObserver: class {
       constructor(fn) {
         this.fn = fn;
+        resizeCallback = fn;
       }
       observe() {
         this.fn();
@@ -58,7 +61,7 @@ function fixture() {
   );
   const graph = context.window.createGitGraphViewport(
     canvas,
-    (n) => (label = n),
+    (n) => { label = n; labelUpdates++; },
   );
   return {
     canvas,
@@ -68,6 +71,8 @@ function fixture() {
     listeners,
     fire: (type, event) => listeners.get(type)(event),
     label: () => label,
+    labelUpdates: () => labelUpdates,
+    resize: () => resizeCallback(),
     disconnected: () => disconnected,
   };
 }
@@ -131,4 +136,24 @@ test("natural size and disposal release observers and input listeners", () => {
   f.graph.dispose();
   assert.equal(f.listeners.size, 0);
   assert.ok(f.disconnected());
+});
+
+
+test("unchanged resize notifications preserve panning and do not repeatedly repaint", () => {
+  const f = fixture();
+  // Fit can still be panned slightly at fractional CSS pixels. A redundant
+  // observer delivery must not reset that position or repeatedly announce zoom.
+  f.canvas.scrollLeft = 1;
+  f.canvas.scrollTop = 1;
+  const updates = f.labelUpdates();
+  for (let frame = 0; frame < 60; frame++) f.resize();
+  assert.equal(f.labelUpdates(), updates);
+  assert.equal(f.canvas.scrollLeft, 1);
+  assert.equal(f.canvas.scrollTop, 1);
+  f.canvas.clientWidth = 480;
+  f.resize();
+  assert.equal(f.labelUpdates(), updates + 1);
+  assert.equal(parseFloat(f.image.style.width), 480);
+  f.resize();
+  assert.equal(f.labelUpdates(), updates + 1);
 });

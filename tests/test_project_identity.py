@@ -65,11 +65,12 @@ def test_manifest_write_is_confirmed_idempotent_and_preserves_legacy(client, pro
     )
     original = legacy.read_bytes()
     value = register(client, project_root)
+    automatic = (folder / "projectbench.json").read_bytes()
     endpoint = f"/api/v1/projects/{value['id']}/metadata/write"
     body = {"expected_revision": value["revision"]}
     assert client.post(endpoint, json=body, headers={"Idempotency-Key": "no-token"}).status_code == 409
     preview = client.post(endpoint + "/preview", json=body)
-    assert preview.status_code == 200 and not (folder / "projectbench.json").exists()
+    assert preview.status_code == 200 and (folder / "projectbench.json").read_bytes() == automatic
     endpoint, body, headers, result = apply_metadata(client, value, "write", "write-once")
     assert result["written"]
     path = folder / "projectbench.json"
@@ -282,7 +283,8 @@ def test_full_release_and_configurable_sources_are_preserved(client, project_roo
     body = {'expected_revision': value['revision'], 'version_sources': [{'path': 'config/release.json', 'format': 'json', 'key': 'build.release'}]}
     preview = client.post(endpoint + '/preview', json=body)
     assert preview.status_code == 200, preview.text
-    assert not (root / '.project').exists()
+    assert (root / '.project/projectbench.json').is_file()
+    assert json.loads((root / '.project/projectbench.json').read_text(encoding='utf-8'))['version_sources'] == []
     result = client.post(endpoint, json=body, headers={'Idempotency-Key': 'configured-release', 'X-Confirmation-Token': preview.json()['confirmation_token']})
     assert result.status_code == 200, result.text
     identity = client.get(f"/api/v1/projects/{value['id']}/identity").json()['versions']

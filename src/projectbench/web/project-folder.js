@@ -1,9 +1,24 @@
 window.createProjectFolder = function (ctx) {
   "use strict";
   const { api, esc, button, date } = ctx;
+  let iconCatalog = null;
+  const loadIcons = async () => {
+    if (iconCatalog) return;
+    try {
+      iconCatalog = await api("/assets/folder-icons/catalog.json");
+    } catch { /* Folder navigation remains available without the catalog. */ }
+  };
+  const folderSymbol = (file) => {
+    const path = file.path.replace(/\\/g, "/").replace(/^\.\//, "");
+    const section = project?.metadata?.workspace?.sections?.find(s => s.path.replace(/\\/g, "/").replace(/^\.\//, "") === path);
+    const kind = file.directory && (iconCatalog?.paths?.[path] || section?.icon);
+    return kind && iconCatalog.types[kind]
+      ? `<img class="project-folder-icon" src="/assets/folder-icons/${esc(iconCatalog.types[kind].svg)}" alt="" title="${esc(iconCatalog.types[kind].label)}">`
+      : `<span class="file-symbol" aria-hidden="true">${file.directory ? "▱" : "▤"}</span>`;
+  };
   const defaults = {
     layout: "github",
-    hideFolders: true,
+    hideFolders: false,
     hideFiles: false,
     order: "name",
     kind: "all",
@@ -71,7 +86,7 @@ window.createProjectFolder = function (ctx) {
     if (!files.length)
       return '<p class="notice">No hay elementos para estas opciones de vista.</p>';
     const name = (file) =>
-      `<span class="file-symbol">${file.directory ? "▱" : "▤"}</span><button type="button" class="file-name-button" data-action="project-${file.directory ? "browse" : "file"}" data-id="${esc(pair(file.path))}" ${!file.accessible ? "disabled" : ""}>${esc(file.name)}</button>`;
+      `${folderSymbol(file)}<button type="button" class="file-name-button" data-action="project-${file.directory ? "browse" : "file"}" data-id="${esc(pair(file.path))}" ${!file.accessible ? "disabled" : ""}>${esc(file.name)}</button>`;
     const safeAction = (file) =>
       file.accessible
         ? action(file)
@@ -82,6 +97,7 @@ window.createProjectFolder = function (ctx) {
   }
   async function render(value, path) {
     const request = ++serial;
+    await loadIcons();
     const result = await api(
       `/api/v1/projects/${value.id}/files?path=${encodeURIComponent(path)}`,
     );

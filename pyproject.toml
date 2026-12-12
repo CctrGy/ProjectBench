@@ -19,7 +19,7 @@ projectbench = "projectbench.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-projectbench = ["migrations/*.sql", "web/*.html", "web/*.css", "web/*.js", "web/*.json"]
+projectbench = ["migrations/*.sql", "web/*.html", "web/*.css", "web/*.js", "web/*.json", "web/folder-icons/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

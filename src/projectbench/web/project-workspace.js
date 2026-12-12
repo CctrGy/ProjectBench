@@ -16,18 +16,24 @@ window.createProjectWorkspace = function (ctx) {
     classificationOf,
     $,
   } = ctx;
-  const tabs = [
-    ["resumen", "Resumen"],
+  const baseTabs = [
+    ["resumen", '<img class="project-folder-icon" src="/assets/folder-icons/project.svg" alt="">Resumen'],
     ["carpeta", "Carpeta"],
-    ["git", "Git"],
+    ["repositorios", "Repositorios"],
+    ["estabilidad", "Estabilidad · Save Stable"],
+    ["estructura", "Estructura"],
+    ["contratos", "Contratos"],
+    ["git", "Git · repositorio"],
     ["herramientas", "Herramientas"],
-    ["materiales", "Materiales"],
-    ["documentos", "Documentos"],
+    ["materiales", '<img class="project-folder-icon" src="/assets/folder-icons/hardware.svg" alt="">Materiales'],
+    ["documentos", '<img class="project-folder-icon" src="/assets/folder-icons/docs.svg" alt="">Documentos'],
     ["versiones", "Versiones"],
-    ["metadatos", "Metadatos"],
+    ["metadatos", '<img class="project-folder-icon" src="/assets/folder-icons/project.svg" alt="">Metadatos'],
     ["web", "Web pública"],
     ["actividad", "Actividad"],
   ];
+  const tabs = [...baseTabs];
+  const structure = window.createProjectStructureView(ctx);
   const statusLabels = {
     queued: "En cola",
     running: "En ejecución",
@@ -51,15 +57,46 @@ window.createProjectWorkspace = function (ctx) {
     epoch = 0,
     polling = false,
     terminalRun = null,
-    revealRun = false;
+    revealRun = false,
+    lastRepository = null;
   const pair = (id, value) => `${id}|${encodeURIComponent(value)}`;
   const entryButton = (text, action, id, disabled = false, reason = "") =>
     `<button type="button" class="button small" data-action="${action}" data-id="${esc(id)}" ${disabled ? "disabled" : ""} title="${esc(reason)}">${esc(text)}</button>`;
   const notice = (text) => `<p class="notice">${esc(text)}</p>`;
-  const endpoint = (id, suffix) =>
-    `/api/v1/projects/${encodeURIComponent(id)}/${suffix}`;
+  const endpoint = (id, suffix) => {
+    const repository = structure.repositoryId();
+    const scoped = /^(git(?:-|$)|tools(?:$|\?)|runs(?:$|\/preview))/.test(suffix);
+    return `/api/v1/projects/${encodeURIComponent(id)}/${suffix}${repository && scoped ? (suffix.includes("?") ? "&" : "?") + "repository_id=" + encodeURIComponent(repository) : ""}`;
+  };
   const toolButton = (project, action, text) =>
     button(text, "project-tool", `${project.id}|${action}`, "small");
+
+  function fileStatus(project) {
+    const sync = project.metadata_sync || {};
+    return `<div class="help-box project-files-status"><strong>${sync.status === "synced" ? ".project sincronizado" : "Sincronización de .project pendiente"}</strong><p>${esc(sync.status === "synced" ? "La lista de ensamblaje y el estado del hardware asignado están guardados." : sync.error || "Prepara los metadatos de esta carpeta para conservar su ficha y materiales.")}</p>${sync.synced_at ? `<small>Última sincronización: ${esc(date(sync.synced_at))}</small>` : ""}<div class="actions">${button("Sincronizar archivos", "project-files-sync", project.id, "small")}</div></div>`;
+  }
+  function assemblyView(project, materials) {
+    const info = materials.assembly || {};
+    const title =
+      {
+        unassembled: "Sin hardware asignado",
+        partial: "Montaje parcial",
+        ready: "Material de ensamblaje cubierto",
+        assigned: "Hardware en uso · sin lista definida",
+      }[info.state] || "Estado del hardware";
+    return `<section class="assembly-overview" aria-label="Estado del prototipo"><div class="project-section-heading"><div><h3>${esc(title)}</h3><p>${info.assigned_units ? "Las unidades asignadas representan el hardware montado o en uso en este proyecto." : "No hay piezas asignadas al prototipo. La lista de ensamblaje se conserva para el próximo montaje."}</p></div>${button("Asignar o devolver hardware", "movement-project", project.location_id, "small")}</div><div class="project-metrics">${[
+      [info.required_units || 0, "Necesarias para ensamblar"],
+      [info.assigned_units || 0, "Asignadas al proyecto"],
+      [info.missing_units || 0, "Faltan para el montaje"],
+    ]
+      .map(
+        ([value, name]) =>
+          `<div><strong>${value}</strong><span>${name}</span></div>`,
+      )
+      .join(
+        "",
+      )}</div>${info.assigned_units > info.usable_units ? notice(`${info.assigned_units - info.usable_units} unidades asignadas no son utilizables en su estado actual.`) : ""}${project.metadata_sync?.pending ? `<div class="help-box"><strong>Datos guardados; archivos .project pendientes</strong>${notice(project.metadata_sync.error || "Revisa la sincronización de los archivos del proyecto.")}${button("Revisar metadatos", "project-tab", `${project.id}|metadatos`, "small")}</div>` : ""}</section>`;
+  }
 
   function splitBody(body) {
     const template = document.createElement("template");
@@ -68,7 +105,10 @@ window.createProjectWorkspace = function (ctx) {
     const pieces = { resumen: "", materiales: "", documentos: "" };
     for (const node of template.content.children) {
       if (node.matches(".actions")) continue;
-      if (node.matches("h3") && node.textContent === "Material necesario")
+      if (
+        node.matches("h3") &&
+        ["Material necesario", "Lista de ensamblaje"].includes(node.textContent)
+      )
         section = "materiales";
       if (node.matches("h3") && node.textContent === "Documentación")
         section = "documentos";
@@ -86,6 +126,14 @@ window.createProjectWorkspace = function (ctx) {
     const tab =
       selected ||
       (current?.project.id === project.id ? current.tab : "resumen");
+    await structure.load(project, tab);
+    if (serial !== epoch) return;
+    if (lastRepository !== structure.repositoryId()) {
+      selectedRun = null;
+      revealRun = false;
+      lastRepository = structure.repositoryId();
+    }
+    tabs.splice(0, tabs.length, ...baseTabs, ...structure.tabs());
     current = { project, materials, documents, tab };
     let content = "",
       tools = null;
@@ -106,7 +154,7 @@ window.createProjectWorkspace = function (ctx) {
         [materials.needs.length, "Materiales necesarios"],
         [
           materials.in_use.reduce((n, r) => n + r.quantity, 0),
-          "Unidades en uso",
+          "Unidades asignadas",
         ],
       ]
         .map(
@@ -114,7 +162,11 @@ window.createProjectWorkspace = function (ctx) {
             `<div><strong>${value}</strong><span>${title}</span></div>`,
         )
         .join("")}</div>${pieces.resumen}`;
-    } else if (tab === "materiales") content = pieces.materiales;
+      content += structure.summary();
+    } else if (["repositorios", "estabilidad", "estructura", "contratos"].includes(tab) || tab.startsWith("seccion-"))
+      content = await structure.render(tab);
+    else if (tab === "materiales")
+      content = assemblyView(project, materials) + pieces.materiales + structure.materials(materials);
     else if (tab === "documentos")
       content = `<div class="actions">${button("Añadir documento", "document-project", project.id, "primary")}</div>${pieces.documentos}`;
     else if (tab === "carpeta") content = await folderView(project);
@@ -127,6 +179,7 @@ window.createProjectWorkspace = function (ctx) {
       content = toolsView(project, tools);
     } else content = await activityView(project);
     if (serial !== epoch) return;
+    if (["git", "herramientas"].includes(tab)) content = structure.toolbar() + content;
     current.tools = tools;
     const shortcut = `[InternetShortcut]\r\nURL=${location.origin}/#proyecto/${project.id}\r\n`;
     const shortcutUrl =
@@ -136,7 +189,7 @@ window.createProjectWorkspace = function (ctx) {
     const view = $("view");
     const changedTab = view.dataset.projectTab !== tab;
     const scrollPosition = window.scrollY;
-    view.innerHTML = `<article class="project-page" aria-labelledby="projectTitle"><header class="project-page-heading"><div><div class="eyebrow">PROYECTO</div><h1 id="projectTitle" tabindex="-1">${esc(project.name)}</h1></div><div class="actions">${button("← Volver", "project-back", "", "small")}<a class="button small" href="#proyectos">Todos los proyectos</a></div></header><div class="project-hero"><dl class="project-facts"><div><dt>Estado</dt><dd><span class="tag ${project.status === "active" ? "green" : ""}">${esc(label(project.status))}</span></dd></div><div><dt>Ámbitos</dt><dd class="project-content-types">${classification.domains.map((type) => `<span class="tag">${esc(label(type))}</span>`).join("")}<small>Partes registradas: ${project.parts.length}</small></dd></div><div><dt>Versión general</dt><dd>${esc(fmtVersion(project.version))}</dd>${!project.version ? "<small>Aún no se ha registrado una versión.</small>" : ""}</div></dl><details class="project-extra" ${matchMedia("(max-width: 760px)").matches ? "" : "open"}><summary>Detalles técnicos y carpeta</summary><dl class="project-technical-facts"><div><dt>Tipos de parte</dt><dd>${classification.deliverables.length ? classification.deliverables.map((type) => `<span class="tag">${esc(label(type))}</span>`).join(" ") : "Por definir en las partes"}</dd></div><div><dt>Lenguajes</dt><dd>${esc(classification.languages.join(", ") || "Sin indicar")}</dd></div></dl><p class="project-root">${esc(project.root_path)}</p></details><div class="actions">${button("Editar ficha", "project-edit", project.id, "small")}${button("Versiones del proyecto", "project-version", project.id, "small")}${button("Historial general", "project-version-history", project.id, "small")}${button("Mover material", "movement-project", project.location_id, "small")}<a class="button small" href="${esc(shortcutUrl)}" download="${esc(project.name.replace(/[^\p{L}\p{N} _-]/gu, "")) || "Proyecto"}.url">Acceso directo ↗</a></div></div><div class="project-tabs" role="tablist" aria-label="Secciones del proyecto">${tabs.map(([key, title]) => `<button role="tab" type="button" class="project-tab ${key === tab ? "active" : ""}" aria-selected="${key === tab}" data-action="project-tab" data-id="${project.id}|${key}">${title}</button>`).join("")}</div><section class="project-panel" role="tabpanel" aria-label="${tabs.find((t) => t[0] === tab)?.[1] || "Resumen"}">${content}</section></article>`;
+    view.innerHTML = `<article class="project-page" aria-labelledby="projectTitle"><header class="project-page-heading"><div><div class="eyebrow">PROYECTO</div><h1 id="projectTitle" tabindex="-1">${esc(project.name)}</h1></div><div class="actions">${button("← Volver", "project-back", "", "small")}<a class="button small" href="#proyectos">Todos los proyectos</a></div></header><div class="project-hero"><dl class="project-facts"><div><dt>Estado</dt><dd><span class="tag ${project.status === "active" ? "green" : ""}">${esc(label(project.status))}</span></dd></div><div><dt>Ámbitos</dt><dd class="project-content-types">${classification.domains.map((type) => `<span class="tag">${esc(label(type))}</span>`).join("")}<small>Partes registradas: ${project.parts.length}</small></dd></div><div><dt>Versión general</dt><dd>${esc(structure.compositionLabel() || fmtVersion(project.version))}</dd>${!project.version && !structure.compositionLabel() ? "<small>Aún no se ha registrado una versión.</small>" : ""}</div></dl><details class="project-extra" ${matchMedia("(max-width: 760px)").matches ? "" : "open"}><summary>Detalles técnicos y carpeta</summary><dl class="project-technical-facts"><div><dt>Tipos de parte</dt><dd>${classification.deliverables.length ? classification.deliverables.map((type) => `<span class="tag">${esc(label(type))}</span>`).join(" ") : "Por definir en las partes"}</dd></div><div><dt>Lenguajes</dt><dd>${esc(classification.languages.join(", ") || "Sin indicar")}</dd></div></dl><p class="project-root">${esc(project.root_path)}</p></details><div class="actions">${button("Editar ficha", "project-edit", project.id, "small")}${button("Versiones del proyecto", "project-version", project.id, "small")}${button("Historial general", "project-version-history", project.id, "small")}${button("Mover material", "movement-project", project.location_id, "small")}<a class="button small" href="${esc(shortcutUrl)}" download="${esc(project.name.replace(/[^\p{L}\p{N} _-]/gu, "")) || "Proyecto"}.url">Acceso directo ↗</a></div></div><div class="project-tabs" role="tablist" aria-label="Secciones del proyecto">${tabs.map(([key, title]) => `<button role="tab" type="button" class="project-tab ${key === tab ? "active" : ""}" aria-selected="${key === tab}" data-action="project-tab" data-id="${project.id}|${key}">${title}</button>`).join("")}</div><section class="project-panel" role="tabpanel" aria-label="${esc(structure.tabLabel(tab) || (tabs.find((t) => t[0] === tab)?.[1] || "Resumen").replace(/<[^>]*>/g, ""))}">${content}</section></article>`;
     // Inline project fields coexist with modal editors, so they need their own IDs.
     for (const form of view.querySelectorAll(".project-panel form")) {
       const ids = new Map();
@@ -287,7 +340,7 @@ window.createProjectWorkspace = function (ctx) {
     if (serial !== epoch) return;
     current.identity = identity;
     const data = identity.versions;
-    return `<div class="project-section-heading"><div><h3>Identidad y versiones</h3><p>Fuentes del repositorio y metadatos portables del proyecto.</p></div>${button("Actualizar", "project-tab", `${project.id}|metadatos`, "small")}</div><div class="project-version-summary"><div><small>Registrada en ProjectBench</small><strong>${esc(fmtVersion(data.registered))}</strong></div><div><small>Propuesta detectada</small><strong>${esc(data.detected || (data.conflict || data.release_conflict ? "Fuentes diferentes" : fmtVersion(data.proposed)))}</strong></div></div>${data.conflict || data.release_conflict ? `<div class="help-box">Hay versiones diferentes entre las fuentes. Revisa cada una antes de elegir la versión registrada.</div>` : ""}${notice("Detectar no cambia versiones. Cada campo A.B.C admite un entero de 0 a 255; la adopción se revisa y confirma.")}${data.git.repository ? `<p class="notice">Git: <code>${esc(data.git.describe || data.git.head)}</code>${data.git.dirty ? " · Cambios de trabajo pendientes" : ""}</p>` : ""}<div class="version-sources">${data.candidates.map((candidate, index) => `<article class="version-source"><div class="row-main"><strong>${esc(candidate.source)}</strong><small>${esc(candidate.part_name || { project: "Proyecto general", history: "Histórico", other: "Archivo sin parte asociada" }[candidate.scope] || "")} · ${esc(candidate.origin)}${candidate.tracked ? "" : " · Sin seguimiento en Git"}</small></div><div><span class="tag ${candidate.valid ? "green" : "red"}">${esc(candidate.valid ? (typeof candidate.raw === "string" ? candidate.raw : fmtVersion(candidate.version)) : JSON.stringify(candidate.raw).slice(0, 120))}</span>${!candidate.valid ? '<small class="muted">Formato incompatible con A.B.C (0–255)</small>' : typeof candidate.raw === "string" && /[-+]/.test(candidate.raw) ? `<small class="muted">Origen: ${esc(candidate.raw)} · Se propone únicamente la base A.B.C.</small>` : ""}</div>${candidateButton(project, candidate, index)}</article>`).join("") || notice("No se ha encontrado una versión declarada en los archivos o etiquetas del repositorio.")}</div>${data.warnings.map(notice).join("")}<h3 class="section-title">Metadatos en .project</h3><p class="notice">Archivo propio: <code>.project/projectbench.json</code>. Conserva nombre, identidad, partes, recetas y versiones para reconocer el proyecto en otro registro o equipo.</p><div class="actions">${button(identity.manifest.exists ? "Actualizar .project" : "Crear .project", "project-metadata", `${project.id}|write`, "small primary")}${identity.manifest.data ? button("Cargar datos de .project", "project-metadata", `${project.id}|load`, "small") : ""}</div>${notice("Los archivos de ProjectDock se conservan. Cargar metadatos no elimina partes existentes ni cambia las versiones registradas.")}${identity.manifest.error ? notice(identity.manifest.error) : ""}${identity.manifest.data ? `<details class="form-details"><summary>Ver ${esc(identity.manifest.path)}</summary><pre>${esc(JSON.stringify(identity.manifest.data, null, 2))}</pre></details>` : ""}`;
+    return `<div class="project-section-heading"><div><h3>Identidad y versiones</h3><p>Fuentes del repositorio y metadatos portables del proyecto.</p></div>${button("Actualizar", "project-tab", `${project.id}|metadatos`, "small")}</div><div class="project-version-summary"><div><small>Registrada en ProjectBench</small><strong>${esc(fmtVersion(data.registered))}</strong></div><div><small>Propuesta detectada</small><strong>${esc(data.detected || (data.conflict || data.release_conflict ? "Fuentes diferentes" : fmtVersion(data.proposed)))}</strong></div></div>${data.conflict || data.release_conflict ? `<div class="help-box">Hay versiones diferentes entre las fuentes. Revisa cada una antes de elegir la versión registrada.</div>` : ""}${notice("Detectar no cambia versiones. Cada campo A.B.C admite un entero de 0 a 255; la adopción se revisa y confirma.")}${data.git.repository ? `<p class="notice">Git: <code>${esc(data.git.describe || data.git.head)}</code>${data.git.dirty ? " · Cambios de trabajo pendientes" : ""}</p>` : ""}<div class="version-sources">${data.candidates.map((candidate, index) => `<article class="version-source"><div class="row-main"><strong>${esc(candidate.source)}</strong><small>${esc(candidate.part_name || { project: "Proyecto general", history: "Histórico", other: "Archivo sin parte asociada" }[candidate.scope] || "")} · ${esc(candidate.origin)}${candidate.tracked ? "" : " · Sin seguimiento en Git"}</small></div><div><span class="tag ${candidate.valid ? "green" : "red"}">${esc(candidate.valid ? (typeof candidate.raw === "string" ? candidate.raw : fmtVersion(candidate.version)) : JSON.stringify(candidate.raw).slice(0, 120))}</span>${!candidate.valid ? '<small class="muted">Formato incompatible con A.B.C (0–255)</small>' : typeof candidate.raw === "string" && /[-+]/.test(candidate.raw) ? `<small class="muted">Origen: ${esc(candidate.raw)} · Se propone únicamente la base A.B.C.</small>` : ""}</div>${candidateButton(project, candidate, index)}</article>`).join("") || notice("No se ha encontrado una versión declarada en los archivos o etiquetas del repositorio.")}</div>${data.warnings.map(notice).join("")}<h3 class="section-title">Metadatos en .project</h3>${fileStatus(project)}<p class="notice">Archivo propio: <code>.project/projectbench.json</code>. Se crea automáticamente al registrar una carpeta y conserva identidad, partes, recetas, versiones y lista de ensamblaje. Las asignaciones actuales se reflejan en .project/hardware.local.json; el stock real se registra mediante movimientos en la base de datos.</p><div class="actions">${button(identity.manifest.exists ? "Actualizar .project" : "Crear .project", "project-metadata", `${project.id}|write`, "small primary")}${identity.manifest.data ? button("Cargar datos de .project", "project-metadata", `${project.id}|load`, "small") : ""}</div>${notice("Los archivos de ProjectDock se conservan. Cargar metadatos recupera las necesidades de ensamblaje y sus variantes, sin crear existencias ni repetir asignaciones. Conserva las partes adicionales y las versiones registradas.")}${identity.manifest.error ? notice(identity.manifest.error) : ""}${identity.manifest.data ? `<details class="form-details"><summary>Ver ${esc(identity.manifest.path)}</summary><pre>${esc(JSON.stringify(identity.manifest.data, null, 2))}</pre></details>` : ""}`;
   }
 
   function candidateButton(project, candidate, index) {
@@ -326,13 +379,45 @@ window.createProjectWorkspace = function (ctx) {
   async function publicationView(project) {
     const data = await api(endpoint(project.id, "publication"));
     const publication = data.publication;
-    return `<div class="project-section-heading"><div><h3>Web pública · Victor.dev</h3><p>Fuentes opcionales para incluir este proyecto en tu web.</p></div>${button(data.exists ? "Editar fuentes públicas" : "Preparar .web", "project-publication", project.id, "small primary")}</div>${notice("Gestionar un proyecto no lo incluye automáticamente en Victor.dev. Guardar aquí prepara .web/; la importación y publicación se revisan en el repositorio de la web.")}${data.exists ? `<div class="project-metrics"><div><strong>${esc(publication.name)}</strong><span>${esc(publication.slug)}</span></div><div><strong>${esc(publication.maturity)}</strong><span>Madurez pública</span></div><div><strong>${esc(publication.license || "Sin licencia definida")}</strong><span>Licencia</span></div></div><div class="actions"><a class="button small" href="${endpoint(project.id, "publication/export")}">Exportar fuentes .web (ZIP)</a></div><p class="notice">Idioma de respaldo: ${esc(publication.default_locale)} · ${publication.distribution.selected_release ? "Entrega declarada: " + esc(publication.distribution.selected_release.tag) : "Sin entrega seleccionada; no se ofrece descarga del programa."}</p><h3>Revisión de contenidos públicos</h3>${Object.entries(data.contents).map(([path, text]) => `<details class="form-details"><summary>${esc(path)}</summary><pre>${esc(text)}</pre></details>`).join("")}` : notice("Este proyecto todavía no tiene fuentes públicas. Puedes mantenerlo así o prepararlas cuando decidas presentarlo en tu web.")}`;
+    const components = data.exists ? `<div class="workspace-cards">${(publication.components || []).map(c => `<article class="workspace-card"><h3>${esc(c.name)}</h3><p>${esc(c.purpose)}</p><p>Versión ${esc(c.version)}${c.commit ? " · " + esc(c.commit.slice(0, 12)) : ""}</p><div class="actions">${Object.entries(c.downloads).map(([name,url]) => `<a class="button primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join("")}${c.repository_url ? `<a class="button small" href="${esc(c.repository_url)}" target="_blank" rel="noopener noreferrer">Código</a>` : ""}</div></article>`).join("")}</div>${publication.composition_id ? notice("Composición pública: " + publication.composition_id) : ""}` : "";
+    return components + `<div class="project-section-heading"><div><h3>Web pública · Victor.dev</h3><p>Fuentes opcionales para incluir este proyecto en tu web.</p></div>${button(data.exists ? "Editar fuentes públicas" : "Preparar .web", "project-publication", project.id, "small primary")}</div>${notice("Gestionar un proyecto no lo incluye automáticamente en Victor.dev. Guardar aquí prepara .web/; la importación y publicación se revisan en el repositorio de la web.")}${
+      data.exists
+        ? `<div class="project-metrics"><div><strong>${esc(publication.name)}</strong><span>${esc(publication.slug)}</span></div><div><strong>${esc(publication.maturity)}</strong><span>Madurez pública</span></div><div><strong>${esc(publication.license || "Sin licencia definida")}</strong><span>Licencia</span></div></div><div class="actions"><a class="button small" href="${endpoint(project.id, "publication/export")}">Exportar fuentes .web (ZIP)</a></div><p class="notice">Idioma de respaldo: ${esc(publication.default_locale)} · ${publication.distribution.selected_release ? "Entrega declarada: " + esc(publication.distribution.selected_release.tag) : "Sin entrega seleccionada; no se ofrece descarga del programa."}</p><h3>Revisión de contenidos públicos</h3>${Object.entries(
+            data.contents,
+          )
+            .map(
+              ([path, text]) =>
+                `<details class="form-details"><summary>${esc(path)}</summary><pre>${esc(text)}</pre></details>`,
+            )
+            .join("")}`
+        : notice(
+            "Este proyecto todavía no tiene fuentes públicas. Puedes mantenerlo así o prepararlas cuando decidas presentarlo en tu web.",
+          )
+    }`;
   }
 
   async function publicationEdit(id) {
     const data = await api(endpoint(id, "publication"));
-    openModal("Fuentes públicas para Victor.dev",
-      `<form id="recordForm">${notice("Revisa únicamente información pública. Los enlaces desconocidos y la licencia pueden ser null. Conserva el slug si ya existe una URL publicada. Guardar escribe las fuentes en .web/.")}${field("public_name", "Nombre público", data.publication.name)}${field("public_slug", "Ruta pública (slug)", data.publication.slug)}${field("public_summary", "Resumen", data.publication.locales[data.publication.default_locale].summary)}${selectField("public_maturity", "Madurez pública", [["unspecified", "Sin definir"], ["development", "En desarrollo"], ["beta", "Beta"], ["stable", "Estable"]], data.publication.maturity)}${Object.entries(data.contents).map(([path, text], index) => textarea("public_text_" + index, path, text, true, 'required')).join("")}<details class="form-details"><summary>Configuración avanzada: enlaces, idiomas, recursos y entregas</summary>${textarea("publication", "Contrato público (JSON)", JSON.stringify(data.publication, null, 2), true, 'class="json-editor" required')}${textarea("contents", "Textos por ruta (JSON, para añadir idiomas o cambiar rutas)", JSON.stringify(data.contents, null, 2), true, 'class="json-editor" required')}${notice("Los campos anteriores tienen prioridad para el nombre, la ruta, el resumen, la madurez y los textos existentes. Para añadir imágenes, cópialas expresamente a .web/assets/ y declara sus rutas. Las capturas necesitan path y alt.")}</details></form>`,
+    const composition = await api(endpoint(id, "structure"));
+    openModal(
+      "Fuentes públicas para Victor.dev",
+      `<form id="recordForm"><div class="actions"><button type="button" class="button small" id="publicationUseComponents">Copiar componentes y descargas para revisar</button></div>${notice("Revisa únicamente información pública. Los enlaces desconocidos y la licencia pueden ser null. Conserva el slug si ya existe una URL publicada. Guardar escribe las fuentes en .web/.")}${field("public_name", "Nombre público", data.publication.name)}${field("public_slug", "Ruta pública (slug)", data.publication.slug)}${field("public_summary", "Resumen", data.publication.locales[data.publication.default_locale].summary)}${selectField(
+        "public_maturity",
+        "Madurez pública",
+        [
+          ["unspecified", "Sin definir"],
+          ["development", "En desarrollo"],
+          ["beta", "Beta"],
+          ["stable", "Estable"],
+        ],
+        data.publication.maturity,
+      )}${Object.entries(data.contents)
+        .map(([path, text], index) =>
+          textarea("public_text_" + index, path, text, true, "required"),
+        )
+        .join(
+          "",
+        )}<details class="form-details"><summary>Configuración avanzada: enlaces, idiomas, recursos y entregas</summary>${textarea("publication", "Contrato público (JSON)", JSON.stringify(data.publication, null, 2), true, 'class="json-editor" required')}${textarea("contents", "Textos por ruta (JSON, para añadir idiomas o cambiar rutas)", JSON.stringify(data.contents, null, 2), true, 'class="json-editor" required')}${notice("Los campos anteriores tienen prioridad para el nombre, la ruta, el resumen, la madurez y los textos existentes. Para añadir imágenes, cópialas expresamente a .web/assets/ y declara sus rutas. Las capturas necesitan path y alt.")}</details></form>`,
       async (form) => {
         const values = new FormData(form);
         const publication = JSON.parse(values.get("publication"));
@@ -341,18 +426,42 @@ window.createProjectWorkspace = function (ctx) {
         publication.slug = values.get("public_slug");
         publication.maturity = values.get("public_maturity");
         if (publication.locales[data.publication.default_locale])
-          publication.locales[data.publication.default_locale].summary = values.get("public_summary");
+          publication.locales[data.publication.default_locale].summary =
+            values.get("public_summary");
         Object.keys(data.contents).forEach((path, index) => {
-          if (Object.hasOwn(contents, path)) contents[path] = values.get("public_text_" + index);
+          if (Object.hasOwn(contents, path))
+            contents[path] = values.get("public_text_" + index);
         });
-        await api(endpoint(id, "publication"), {method: "PUT", body: {
-          publication, contents, fingerprint: data.fingerprint,
-        }});
+        await api(endpoint(id, "publication"), {
+          method: "PUT",
+          body: {
+            publication,
+            contents,
+            fingerprint: data.fingerprint,
+          },
+        });
         $("recordDialog").close();
         state.modal = null;
         await ctx.projectDetail(id, "web");
-        toast("Fuentes públicas guardadas. Pendientes de importar y publicar en Victor.dev.");
-      }, "Guardar fuentes .web");
+        toast(
+          "Fuentes públicas guardadas. Pendientes de importar y publicar en Victor.dev.",
+        );
+      },
+      "Guardar fuentes .web",
+    );
+    $("publicationUseComponents").onclick = () => {
+      const publication = JSON.parse($("f-publication").value);
+      const stable = composition.latest_stable;
+      publication.composition_id = stable?.id || null;
+      publication.components = composition.workspace.repositories.map(r => {
+        const reference = stable?.repositories.find(c => c.id === r.id);
+        return {repository_id:r.id,name:r.name,purpose:r.purpose,version:reference?.version || r.version,
+          commit:reference?.commit || null,repository_url:r.url || null,downloads:r.downloads};
+      });
+      $("f-publication").value = JSON.stringify(publication,null,2);
+      $("f-publication").closest("details").open = true;
+      toast("Componentes copiados al borrador público. Revisa los enlaces antes de guardar.");
+    };
   }
 
   async function metadataOperation(value, nextAction = null) {
@@ -365,7 +474,7 @@ window.createProjectWorkspace = function (ctx) {
       action === "write"
         ? "Guardar metadatos .project"
         : "Cargar metadatos .project",
-      `<form id="recordForm">${notice(action === "write" ? "Se creará o actualizará .project/projectbench.json. Los archivos de ProjectDock se conservan." : "Se cargarán nombre, tipo, descripción, partes y recetas. Las versiones registradas y las partes ajenas al archivo se conservan.")}${action === "write" ? textarea("version_sources", "Fuentes de versión (JSON)", JSON.stringify(identity.manifest.data?.version_sources || [], null, 2), true, 'class="json-editor" required') + notice('Usa rutas como "VERSION" o descriptores: {"path":"config/info.json","format":"json","key":"release.version"}. Formatos: auto, text, json, toml, python. En Python, key es el nombre de una constante literal; no se ejecuta código.') : ""}<div id="metadataReview" class="review-box" hidden></div></form>`,
+      `<form id="recordForm">${notice(action === "write" ? "Se creará o actualizará .project/projectbench.json. Los archivos de ProjectDock se conservan." : "Se cargarán nombre, tipo, descripción, partes, recetas y lista de ensamblaje. Se vincularán o crearán las variantes necesarias en el catálogo, con stock cero si son nuevas. Las asignaciones guardadas no se importan como existencias; las versiones registradas y partes adicionales se conservan.")}${action === "write" ? textarea("version_sources", "Fuentes de versión (JSON)", JSON.stringify(identity.manifest.data?.version_sources || [], null, 2), true, 'class="json-editor" required') + notice('Usa rutas como "VERSION" o descriptores: {"path":"config/info.json","format":"json","key":"release.version"}. Formatos: auto, text, json, toml, python. En Python, key es el nombre de una constante literal; no se ejecuta código.') : ""}<div id="metadataReview" class="review-box" hidden></div></form>`,
       async (form) => {
         if (action === "write")
           body.version_sources = JSON.parse(
@@ -603,6 +712,18 @@ window.createProjectWorkspace = function (ctx) {
   return {
     render,
     metadataOperation,
+    async syncFiles(id) {
+      const result = await api(endpoint(id, "sync-project-files"), {
+        method: "POST",
+      });
+      await ctx.projectDetail(id, current?.tab || "metadatos");
+      toast(
+        result.status === "synced"
+          ? "Archivos .project sincronizados."
+          : result.error || "Revisa los metadatos existentes.",
+        result.status !== "synced",
+      );
+    },
     publicationEdit,
     adoptVersion,
     zoomGraph,

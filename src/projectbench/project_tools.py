@@ -12,6 +12,8 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -19,6 +21,7 @@ from pydantic import ValidationError
 
 from .database import encode, now
 from .errors import DomainError, require
+from .file_io import replace_file
 from .models import ProjectUpdate, ToolConfiguration, ToolProfile, ToolRecipe
 from .project_process import ProcessTree
 from .store import row_json
@@ -32,7 +35,7 @@ def read_json(path):
 def atomic_json(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(encode(value), encoding="utf-8")
-    os.replace(temporary, path)
+    replace_file(temporary, path)
 
 
 def resolve_inside(root, relative="."):
@@ -59,6 +62,7 @@ class ProjectTools:
         self.lock = threading.RLock()
         self.process_slots = threading.BoundedSemaphore(4)
         self.active = {}
+        self.repository_selection = ContextVar("projectbench_repository", default=None)
         for path in self.directory.glob("*.json"):
             try:
                 record = read_json(path)
@@ -68,10 +72,27 @@ class ProjectTools:
             except (OSError, ValueError, KeyError):
                 continue
 
+    @contextmanager
+    def repository_scope(self, project_id, repository_id=None):
+        token = self.repository_selection.set((project_id, repository_id) if repository_id else None)
+        try:
+            yield self
+        finally:
+            self.repository_selection.reset(token)
+
     def root(self, project_id):
         project = self.store.project(project_id)
         root = Path(project["root_path"]).resolve()
         require(root.is_dir(), "missing_root", "La carpeta del proyecto no esta disponible.", 404)
+        selection = self.repository_selection.get()
+        if selection and selection[0] == project_id:
+            repository = next((r for r in project["metadata"].get("workspace", {}).get("repositories", [])
+                               if r["id"] == selection[1]), None)
+            require(repository, "repository_missing", "No existe el repositorio seleccionado.", 404)
+            from .project_structure import inside
+            root = inside(root, repository["relative_path"], True)
+            require(root.is_dir(), "missing_root", "El repositorio no está disponible.", 404)
+            project = {**project, "metadata": {**project["metadata"], "automation": repository.get("automation", {})}}
         return project, root
 
     def files(self, project_id, relative="."):
@@ -181,6 +202,7 @@ class ProjectTools:
             ) from exc
 
     def git(self, project_id):
+        self.require_repository_selection(project_id)
         _, root = self.root(project_id)
         if not shutil.which("git"):
             return {
@@ -189,11 +211,11 @@ class ProjectTools:
                 "message": "Instala Git para consultar el historial.",
             }
         top = self.git_command(root, "rev-parse", "--show-toplevel")
-        if top.returncode:
+        if top.returncode or (self.repository_selection.get() and Path(top.stdout.strip()).resolve() != root):
             return {
                 "available": True,
                 "repository": False,
-                "message": "Esta carpeta no pertenece a un repositorio Git.",
+                "message": "Esta carpeta no tiene un repositorio Git propio.",
             }
         branch = self.git_command(root, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
         history = self.git_command(root, "log", "-60", "--format=%H%x00%h%x00%aN%x00%aI%x00%s%x00", "--", ".")
@@ -243,7 +265,15 @@ class ProjectTools:
             "tags": self.git_command(root, "tag", "--sort=-version:refname").stdout.splitlines()[:200],
         }
 
+    def require_repository_selection(self, project_id):
+        project = self.store.project(project_id)
+        repositories = project["metadata"].get("workspace", {}).get("repositories", [])
+        if repositories:
+            require(self.repository_selection.get() is not None and self.repository_selection.get()[0] == project_id, "repository_required",
+                    "Selecciona el repositorio de destino para Git y herramientas.", 409)
+
     def catalog(self, project_id):
+        self.require_repository_selection(project_id)
         project, root = self.root(project_id)
         python = next(
             (
@@ -405,6 +435,10 @@ class ProjectTools:
                 manifest = {}
                 warnings.append("No se pudo leer el manifiesto de ProjectDock.")
         custom = project["metadata"].get("automation", {"recipes": [], "profiles": {}})
+        if root == Path(project["root_path"]).resolve() and project["metadata"].get("workspace", {}).get("repositories"):
+            recipes["git-stage"]["command"] = ["git", "add", "--", ".", *[
+                ":(exclude)" + name for name in sorted({".project", ".docs", ".hardware", ".tools", ".data", ".version",
+                    *(s["path"].replace("\\", "/").split("/")[0] for s in project["metadata"]["workspace"].get("sections", []))})]]
         try:
             config = ToolConfiguration(expected_revision=project["revision"], **custom)
         except (ValidationError, TypeError):
@@ -429,8 +463,13 @@ class ProjectTools:
     def overview(self, project_id):
         project, root, recipes, profiles, substitutions, _, warnings, config = self.catalog(project_id)
         result = []
+        selection = self.repository_selection.get()
+        git_root = self.git_command(root, "rev-parse", "--show-toplevel") if selection and shutil.which("git") else None
+        own_git = not selection or bool(git_root and git_root.returncode == 0 and Path(git_root.stdout.strip()).resolve() == root)
         for name, recipe in recipes.items():
             reason = recipe.get("unavailable", "")
+            if name.startswith("git-") and name != "git-init" and not own_git:
+                reason = "Inicializa un repositorio Git propio para este componente."
             command = recipe.get("command", [])
             try:
                 executable = self.expand(command[0], substitutions) if command else None
@@ -458,7 +497,7 @@ class ProjectTools:
             "configuration": config.model_dump(),
             "root": str(root),
             "revision": project["revision"],
-            "runs": self.runs(project_id),
+            "runs": [r for r in self.runs(project_id) if not selection or r.get("repository_id") == selection[1]],
         }
 
     @staticmethod
@@ -474,18 +513,36 @@ class ProjectTools:
         return value
 
     def configure(self, project_id, data):
+        self.require_repository_selection(project_id)
         project, _ = self.root(project_id)
         names = [recipe.name for recipe in data.recipes]
         require(
             len(names) == len(set(names)), "duplicate_recipe", "Los nombres de las recetas deben ser unicos."
         )
-        metadata = {**project["metadata"], "automation": data.model_dump(exclude={"expected_revision"})}
+        selection = self.repository_selection.get()
+        if selection and selection[0] == project_id:
+            metadata = self.store.project(project_id)["metadata"]
+            for repository in metadata["workspace"]["repositories"]:
+                if repository["id"] == selection[1]:
+                    repository["automation"] = data.model_dump(exclude={"expected_revision"})
+        else:
+            metadata = {**project["metadata"], "automation": data.model_dump(exclude={"expected_revision"})}
         return self.store.update(
             "projects", project_id, ProjectUpdate(expected_revision=data.expected_revision, metadata=metadata)
         )
 
     def plan(self, project_id, request):
         project, root, recipes, profiles, substitutions, fingerprints, _, _ = self.catalog(project_id)
+        if self.repository_selection.get() and request.action.startswith("git-") and request.action != "git-init":
+            top = self.git_command(root, "rev-parse", "--show-toplevel")
+            require(top.returncode == 0 and Path(top.stdout.strip()).resolve() == root,
+                    "repository_root", "Inicializa un Git propio antes de operar sobre este componente.", 409)
+            if request.action == "git-commit" and root == Path(project["root_path"]).resolve():
+                global_roots = {".project", ".docs", ".hardware", ".tools", ".data", ".version",
+                    *(s["path"].replace("\\", "/").split("/")[0] for s in project["metadata"].get("workspace", {}).get("sections", []))}
+                staged = self.git_command(root, "diff", "--cached", "--name-only", "-z")
+                require(not any(name.split("/")[0] in global_roots for name in staged.stdout.split("\0") if name),
+                        "global_files_staged", "Hay archivos globales preparados en este repositorio heredado. Revísalos antes de crear el commit; su control corresponde a Save Stable.", 409)
         require(request.profile in profiles, "profile_missing", "No existe el perfil seleccionado.")
         profile = profiles[request.profile]
         environments = []
@@ -578,6 +635,7 @@ class ProjectTools:
             }).encode()).hexdigest()
         payload = {
             "project_id": project_id,
+            "repository_id": self.repository_selection.get()[1] if self.repository_selection.get() else None,
             "revision": project["revision"],
             "request": request.model_dump(),
             "plan": public_plan,
@@ -609,6 +667,7 @@ class ProjectTools:
                 record = {
                     "id": str(uuid.uuid4()),
                     "project_id": project_id,
+                    "repository_id": payload["repository_id"],
                     "action": request.action,
                     "profile": request.profile,
                     "status": "queued",
@@ -756,6 +815,12 @@ class ProjectTools:
             record["status"] = "failed"
         finally:
             record["finished_at"] = now()
+            if record["action"].startswith("git-"):
+                try:
+                    from .project_structure import ProjectStructure
+                    record["project_tracking"] = ProjectStructure(self.store, self).observe_run(record)
+                except Exception as exc:  # noqa: BLE001 -- never repeat a completed remote operation
+                    record["project_tracking"] = {"recorded": False, "pending": True, "error": str(exc)}
             atomic_json(path, record)
             try:
                 with self.store.write() as connection:

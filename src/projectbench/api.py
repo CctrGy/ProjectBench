@@ -9,10 +9,13 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Body, Depends, FastAPI, Header, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.staticfiles import StaticFiles
 
 from . import __version__
+from .account_api import register_accounts
+from .accounts import COOKIE, Accounts, actor
 from .backup import Backups
 from .config import Settings
 from .database import SCHEMA_VERSION, encode, now
@@ -29,6 +32,7 @@ from .models import (
     LocationCreate,
     LocationUpdate,
     ManifestAction,
+    MaterialLink,
     MovementBatch,
     MovementCreate,
     NeedCreate,
@@ -41,15 +45,22 @@ from .models import (
     ProjectDiscovery,
     ProjectUpdate,
     ReverseMovement,
+    StableRequest,
+    StableRestore,
+    StructurePrepare,
     ToolConfiguration,
     ToolRun,
     VariantCreate,
     VariantUpdate,
     Verification,
     VersionChange,
+    WorkspaceDocument,
+    WorkspaceEdit,
 )
 from .network import NetworkAccess, private_ipv4
+from .project_files import ProjectFiles
 from .project_identity import ProjectIdentity
+from .project_structure import ProjectStructure
 from .project_tools import ProjectTools
 from .publication import Publication, PublicationEdit, Publications
 from .store import Store
@@ -94,6 +105,7 @@ def create_app(settings: Settings | None = None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.store = Store(settings.data_dir)
+        app.state.accounts = Accounts(app.state.store)
         app.state.project_tools = ProjectTools(app.state.store)
         app.state.network = NetworkAccess(settings, app.state.store)
         app.state.network.store_tools = app.state.project_tools
@@ -113,6 +125,7 @@ def create_app(settings: Settings | None = None):
         description="Proyectos y partes con versiones protegidas; inventario por variante, ubicación y estado.",
     )
     app.state.settings = settings
+    register_accounts(app)
     app.mount("/assets", StaticFiles(directory=Path(__file__).parent / "web"), name="assets")
 
     @app.middleware("http")
@@ -122,39 +135,25 @@ def create_app(settings: Settings | None = None):
             return JSONResponse(
                 {"error": {"code": "invalid_host", "message": "Nombre del servidor no permitido."}}, 400
             )
+        accounts = app.state.accounts
+        token = request.cookies.get(COOKIE)
+        request.state.local = is_loopback(request)
+        request.state.user = accounts.session(token)
+        request.state.trusted = "local" if is_loopback(request) and not token else False
+        public = (request.url.path in {"/", "/api/v1/auth/session", "/api/v1/auth/login", "/api/v1/auth/redeem", "/api/v1/auth/logout"}
+                  or request.url.path.startswith("/assets/"))
         if not is_loopback(request):
             if not network.credentials()[0]:
-                return JSONResponse(
-                    {
-                        "error": {
-                            "code": "remote_disabled",
-                            "message": "El acceso remoto necesita credenciales configuradas.",
-                        }
-                    },
-                    403,
-                )
+                return JSONResponse({"error": {"code": "remote_disabled", "message": "El acceso remoto está desactivado."}}, 403)
             if not settings.password and not private_ipv4(request.client.host):
-                return JSONResponse(
-                    {
-                        "error": {
-                            "code": "lan_only",
-                            "message": "Solo se admite acceso desde una red local privada.",
-                        }
-                    },
-                    403,
-                )
-            supplied = request.headers.get("authorization", "")
-            if not network.authenticate(supplied):
-                return JSONResponse(
-                    {
-                        "error": {
-                            "code": "authentication_required",
-                            "message": "Se requieren credenciales de acceso.",
-                        }
-                    },
-                    401,
-                    headers={"WWW-Authenticate": 'Basic realm="ProjectBench", charset="UTF-8"'},
-                )
+                return JSONResponse({"error": {"code": "lan_only", "message": "Solo se admite acceso desde una red local privada."}}, 403)
+            # Keep the existing shared LAN credential during migration. Cookies,
+            # including expired/revoked cookies, never fall back to that access.
+            if not token and accounts.legacy_enabled() and network.authenticate(request.headers.get("authorization", "")):
+                request.state.trusted = "legacy"
+        if not public and not (request.state.user or request.state.trusted):
+            return JSONResponse({"error": {"code": "authentication_required", "message": "Inicia sesión para continuar."}}, 401,
+                                headers={"WWW-Authenticate": 'Basic realm="ProjectBench", charset="UTF-8"'})
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             origin = request.headers.get("origin")
             expected_origin = request.url.scheme + "://" + request.headers.get("host", "")
@@ -178,11 +177,33 @@ def create_app(settings: Settings | None = None):
                 return JSONResponse(
                     {"error": {"code": "request_too_large", "message": "Petición demasiado grande."}}, 413
                 )
-        response = await call_next(request)
+        personal = (
+            (request.url.path, request.method) in {
+                ("/api/v1/auth/profile", "GET"), ("/api/v1/auth/profile", "PATCH"),
+                ("/api/v1/auth/devices", "GET"), ("/api/v1/auth/pair", "POST"),
+            }
+            or (request.method == "DELETE" and request.url.path.startswith("/api/v1/auth/devices/")
+                and request.url.path.count("/") == 5)
+        )
+        if not public and not personal:
+            try:
+                accounts.authorize(request)
+            except DomainError as exc:
+                return JSONResponse({"error": {"code": exc.code, "message": exc.message}}, exc.status)
+        context = actor.set(request.state.user["id"] if request.state.user else None)
+        try:
+            response = await call_next(request)
+        finally:
+            actor.reset(context)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        # Never echo credential inputs, including passwords failing length checks.
+        return JSONResponse({"detail": [{k: e[k] for k in ("loc", "msg", "type")} for e in exc.errors()]}, 422)
 
     @app.exception_handler(DomainError)
     async def domain_error(request, exc):
@@ -206,7 +227,10 @@ def create_app(settings: Settings | None = None):
 
     @app.get("/api/v1/network", tags=["Vinculación"])
     def network_status(request: Request):
-        return request.app.state.network.status(is_loopback(request))
+        can_manage = "settings.manage" in request.app.state.accounts.capabilities(
+            request.state.user, request.state.trusted
+        )
+        return request.app.state.network.status(is_loopback(request) and can_manage)
 
     @app.get("/api/v1/network/qr.svg", tags=["Vinculación"])
     def network_qr(
@@ -256,6 +280,10 @@ def create_app(settings: Settings | None = None):
     def create_project(data: ProjectCreate, service: Service):
         return service.create_project(data)
 
+    @app.post("/api/v1/projects/{project_id}/sync-project-files", tags=["Metadatos de proyecto"])
+    def sync_project_files(project_id: str, service: Service):
+        return ProjectFiles(service).retry(project_id)
+
     @app.post("/api/v1/projects/discover", tags=["Metadatos de proyecto"])
     def discover_project(data: ProjectDiscovery, identity: Identity):
         return identity.discover(data.root_path)
@@ -299,23 +327,27 @@ def create_app(settings: Settings | None = None):
         return identity.apply(project_id, action, data, operation_key, confirmation)
 
     @app.get("/api/v1/projects/{project_id}/git-graph", tags=["Herramientas de proyecto"])
-    def project_graph(project_id: str, tools: Tools):
+    def project_graph(project_id: str, tools: Tools, repository_id: str | None = None):
         try:
-            graph_image(tools, project_id)
+            with tools.repository_scope(project_id, repository_id):
+                graph_image(tools, project_id)
+            query = "&repository_id=" + repository_id if repository_id else ""
             return {
                 "available": True,
                 "generator": "git-big-picture",
-                "svg_url": f"/api/v1/projects/{project_id}/git-graph/image?format=svg",
-                "png_url": f"/api/v1/projects/{project_id}/git-graph/image?format=png",
+                "svg_url": f"/api/v1/projects/{project_id}/git-graph/image?format=svg{query}",
+                "png_url": f"/api/v1/projects/{project_id}/git-graph/image?format=png{query}",
             }
         except DomainError as exc:
             return {"available": False, "generator": "git-big-picture", "message": exc.message}
 
     @app.get("/api/v1/projects/{project_id}/git-graph/image", tags=["Herramientas de proyecto"])
     def project_graph_image(
-        project_id: str, tools: Tools, format: Literal["svg", "png"] = "svg", download: bool = False
+        project_id: str, tools: Tools, format: Literal["svg", "png"] = "svg", download: bool = False,
+        repository_id: str | None = None,
     ):
-        path = graph_image(tools, project_id, format)
+        with tools.repository_scope(project_id, repository_id):
+            path = graph_image(tools, project_id, format)
         response = FileResponse(
             path,
             media_type="image/svg+xml" if format == "svg" else "image/png",
@@ -359,20 +391,24 @@ def create_app(settings: Settings | None = None):
         return {"opened": True}
 
     @app.get("/api/v1/projects/{project_id}/git", tags=["Herramientas de proyecto"])
-    def project_git(project_id: str, tools: Tools):
-        return tools.git(project_id)
+    def project_git(project_id: str, tools: Tools, repository_id: str | None = None):
+        with tools.repository_scope(project_id, repository_id):
+            return tools.git(project_id)
 
     @app.get("/api/v1/projects/{project_id}/tools", tags=["Herramientas de proyecto"])
-    def project_tools(project_id: str, tools: Tools):
-        return tools.overview(project_id)
+    def project_tools(project_id: str, tools: Tools, repository_id: str | None = None):
+        with tools.repository_scope(project_id, repository_id):
+            return tools.overview(project_id)
 
     @app.put("/api/v1/projects/{project_id}/tools", tags=["Herramientas de proyecto"])
-    def configure_project_tools(project_id: str, data: ToolConfiguration, tools: Tools):
-        return tools.configure(project_id, data)
+    def configure_project_tools(project_id: str, data: ToolConfiguration, tools: Tools, repository_id: str | None = None):
+        with tools.repository_scope(project_id, repository_id):
+            return tools.configure(project_id, data)
 
     @app.post("/api/v1/projects/{project_id}/runs/preview", tags=["Herramientas de proyecto"])
-    def preview_project_run(project_id: str, data: ToolRun, tools: Tools):
-        return tools.preview(project_id, data)
+    def preview_project_run(project_id: str, data: ToolRun, tools: Tools, repository_id: str | None = None):
+        with tools.repository_scope(project_id, repository_id):
+            return tools.preview(project_id, data)
 
     @app.post("/api/v1/projects/{project_id}/runs", tags=["Herramientas de proyecto"])
     def start_project_run(
@@ -381,8 +417,88 @@ def create_app(settings: Settings | None = None):
         tools: Tools,
         operation_key: OperationKey,
         confirmation: Confirmation = None,
+        repository_id: str | None = None,
     ):
-        return tools.start(project_id, data, operation_key, confirmation)
+        with tools.repository_scope(project_id, repository_id):
+            return tools.start(project_id, data, operation_key, confirmation)
+
+    @app.get("/api/v1/projects/{project_id}/structure", tags=["Estructura de proyecto"])
+    def structure_view(project_id: str, tools: Tools):
+        return ProjectStructure(tools.store, tools).view(project_id)
+
+    @app.put("/api/v1/projects/{project_id}/structure", tags=["Estructura de proyecto"])
+    def structure_edit(project_id: str, data: WorkspaceEdit, tools: Tools):
+        return ProjectStructure(tools.store, tools).edit(project_id, data)
+
+    @app.post("/api/v1/projects/{project_id}/structure/material-link", tags=["Estructura de proyecto"])
+    def structure_link_material(project_id: str, data: MaterialLink, tools: Tools):
+        return ProjectStructure(tools.store, tools).link_material(project_id, data)
+
+    @app.post("/api/v1/projects/{project_id}/structure/prepare/preview", tags=["Estructura de proyecto"])
+    def structure_preview(project_id: str, data: StructurePrepare, tools: Tools):
+        plan = ProjectStructure(tools.store, tools).prepare_plan(project_id, data)
+        return {"plan": plan, "confirmation_token": tools.store.confirmations.issue("structure-prepare", plan)}
+
+    @app.post("/api/v1/projects/{project_id}/structure/prepare", tags=["Estructura de proyecto"])
+    def structure_prepare(project_id: str, data: StructurePrepare, tools: Tools, confirmation: Confirmation = None):
+        return ProjectStructure(tools.store, tools).prepare(project_id, data, confirmation)
+
+    @app.put("/api/v1/projects/{project_id}/structure/document", tags=["Estructura de proyecto"])
+    def structure_document(project_id: str, data: WorkspaceDocument, tools: Tools):
+        return ProjectStructure(tools.store, tools).document(project_id, data)
+
+    @app.get("/api/v1/projects/{project_id}/structure/document", tags=["Estructura de proyecto"])
+    def structure_read_document(project_id: str, path: str, tools: Tools):
+        from .project_structure import digest
+        target = tools.file(project_id, path)
+        result = tools.preview_file(project_id, path)
+        result["digest"] = digest(target.read_bytes())
+        return result
+
+    @app.get("/api/v1/projects/{project_id}/structure/media", tags=["Estructura de proyecto"])
+    def structure_media(project_id: str, path: str, tools: Tools):
+        file = tools.file(project_id, path)
+        allowed = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
+        require(file.suffix.lower() in allowed and file.stat().st_size <= 10 * 1024 * 1024,
+                "media_type", "Formato o tamaño no admitido para previsualización.")
+        return FileResponse(file, media_type=allowed[file.suffix.lower()],
+                            headers={"Content-Security-Policy": "default-src 'none'; sandbox"})
+
+    @app.post("/api/v1/projects/{project_id}/stable/preview", tags=["Estabilidad local"])
+    def stable_preview(project_id: str, data: StableRequest, tools: Tools):
+        plan = ProjectStructure(tools.store, tools).stable_plan(project_id, data)
+        public = {**plan, "files": {p: {"sha256": info["sha256"]} for p, info in plan["files"].items()}}
+        return {"plan": public, "confirmation_token": tools.store.confirmations.issue("save-stable", plan)}
+
+    @app.post("/api/v1/projects/{project_id}/stable", tags=["Estabilidad local"])
+    def stable_save(project_id: str, data: StableRequest, tools: Tools, operation_key: OperationKey,
+                    confirmation: Confirmation = None):
+        return ProjectStructure(tools.store, tools).save_stable(project_id, data, operation_key, confirmation)
+
+    @app.get("/api/v1/projects/{project_id}/stable/{marker_id}", tags=["Estabilidad local"])
+    def stable_compare(project_id: str, marker_id: str, tools: Tools):
+        return ProjectStructure(tools.store, tools).marker(project_id, marker_id)
+
+    @app.post("/api/v1/projects/{project_id}/stable-restore/preview", tags=["Estabilidad local"])
+    def stable_restore_preview(project_id: str, data: StableRestore, tools: Tools):
+        plan = ProjectStructure(tools.store, tools).restore_plan(project_id, data)
+        return {"plan": plan, "confirmation_token": tools.store.confirmations.issue("stable-restore", plan)}
+
+    @app.post("/api/v1/projects/{project_id}/stable-restore", tags=["Estabilidad local"])
+    def stable_restore(project_id: str, data: StableRestore, tools: Tools, confirmation: Confirmation = None):
+        return ProjectStructure(tools.store, tools).restore(project_id, data, confirmation)
+
+    @app.post("/api/v1/projects/{project_id}/runs/{run_id}/retry-tracking", tags=["Estabilidad local"])
+    def retry_tracking(project_id: str, run_id: str, tools: Tools):
+        record = tools.get_run(project_id, run_id)
+        require(record["status"] not in {"queued", "running"}, "run_pending", "La ejecución aún no ha terminado.", 409)
+        require(record["action"].startswith("git-"), "run_scope", "Esta ejecución no es Git.")
+        result = ProjectStructure(tools.store, tools).observe_run(record)
+        from .project_tools import atomic_json as save_run
+        record["project_tracking"] = result
+        record.pop("output", None)
+        save_run(tools.directory / (run_id + ".json"), record)
+        return result
 
     @app.get("/api/v1/projects/{project_id}/runs/{run_id}", tags=["Herramientas de proyecto"])
     def project_run(project_id: str, run_id: str, tools: Tools):
@@ -623,16 +739,16 @@ def create_app(settings: Settings | None = None):
     @app.get("/api/v1/settings/{key}", tags=["Configuración"])
     def setting(key: str, service: Service):
         require(
-            key in {"locale", "theme", "preferences"}, "unknown_setting", "Configuración no disponible.", 404
+            key in {"locale", "theme", "preferences", "project_path"}, "unknown_setting", "Configuración no disponible.", 404
         )
-        return {"key": key, "value": service.get_setting(key, {})}
+        return {"key": key, "value": service.get_project_path() if key == "project_path" else service.get_setting(key, {})}
 
     @app.put("/api/v1/settings/{key}", tags=["Configuración"])
     def save_setting(key: str, value: dict, service: Service):
         require(
-            key in {"locale", "theme", "preferences"}, "unknown_setting", "Configuración no disponible.", 404
+            key in {"locale", "theme", "preferences", "project_path"}, "unknown_setting", "Configuración no disponible.", 404
         )
-        return {"key": key, "value": service.set_setting(key, value)}
+        return {"key": key, "value": service.set_project_path(value) if key == "project_path" else service.set_setting(key, value)}
 
     @app.post("/api/v1/imports/catalog/preview", tags=["Intercambio"])
     def preview_import(data: CatalogImport, service: Service):
@@ -653,7 +769,7 @@ def create_app(settings: Settings | None = None):
     def export_catalog(service: Service):
         with service.db.transaction(False) as connection:
             projects = [
-                ProjectCreate.model_validate({k: p[k] for k in ProjectCreate.model_fields}).model_dump(
+                ProjectCreate.model_validate({k: p[k] for k in ProjectCreate.model_fields if k in p}).model_dump(
                     mode="json"
                 )
                 for p in (

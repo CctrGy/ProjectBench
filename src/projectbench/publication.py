@@ -65,6 +65,23 @@ class Placement(Contract):
     fair: bool = False
 
 
+class PublicComponent(Contract):
+    repository_id: str = Field(min_length=1, max_length=128)
+    name: str = Field(min_length=1, max_length=160)
+    purpose: str = Field(default="", max_length=1000)
+    version: str = Field(default="", max_length=200)
+    commit: str | None = Field(default=None, pattern=r"^[a-f0-9]{40,64}$")
+    repository_url: HttpUrl | None = None
+    downloads: dict[str, HttpUrl] = Field(default_factory=dict, max_length=20)
+
+    @model_validator(mode="after")
+    def public_urls(self):
+        for value in [self.repository_url, *self.downloads.values()]:
+            if value is not None and (value.username or value.password):
+                raise ValueError("Los enlaces públicos no pueden contener credenciales.")
+        return self
+
+
 class Publication(Contract):
     format: Literal["victordev.publication"]
     schema_version: Literal[1] = Field(alias="schema")
@@ -83,6 +100,8 @@ class Publication(Contract):
     channels: Channels
     distribution: Distribution
     placement: Placement
+    components: list[PublicComponent] = Field(default_factory=list, max_length=100)
+    composition_id: str | None = Field(default=None, max_length=128)
 
     @model_validator(mode="after")
     def locale_keys(self):
@@ -167,6 +186,26 @@ def checked(project, root, publication, contents):
     require(publication.project_id == identity(project, root), "publication_identity",
             "project_id no coincide con la identidad portable. Resuelve la discrepancia antes de continuar.")
     web = web_root(root)
+    repositories = {r["id"]: r for r in project.get("metadata", {}).get("workspace", {}).get("repositories", [])}
+    ids = [component.repository_id for component in publication.components]
+    require(len(ids) == len(set(ids)) and set(ids) <= repositories.keys(),
+            "publication_components", "Los componentes deben identificar repositorios distintos del proyecto.")
+    if publication.composition_id:
+        from .project_structure import inside
+        version_file = inside(root, ".version")
+        require(version_file.is_file() and version_file.stat().st_size <= 10 * 1024 * 1024,
+                "publication_composition", "No se encuentra el registro de composiciones.")
+        try:
+            index = json.loads(version_file.read_text(encoding="utf-8-sig"))
+        except ValueError as exc:
+            raise DomainError("publication_composition", "El registro .version no es válido.") from exc
+        require(index.get("format") == "projectbench.composition", "publication_composition", "Formato .version no admitido.")
+        marker = next((m for m in index["markers"] if m["id"] == publication.composition_id), None)
+        require(marker, "publication_composition", "La composición pública no está registrada.")
+        selected = {r["id"]: r for r in marker["repositories"]}
+        require(set(ids) == set(selected), "publication_composition", "Una entrega conjunta debe identificar todos sus componentes.")
+        require(all(c.version == selected[c.repository_id]["version"] and c.commit == selected[c.repository_id]["commit"]
+                    for c in publication.components), "publication_composition", "Las versiones públicas no coinciden con la composición seleccionada.")
     texts, assets = references(publication)
     require(set(contents) == texts, "publication_content", "Deben aportarse exactamente los textos declarados.")
     for relative in texts | assets:

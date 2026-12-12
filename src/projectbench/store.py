@@ -11,6 +11,8 @@ from .classification import project_classification, record_classification
 from .database import Database, encode, now
 from .errors import require
 from .models import MovementBatch, MovementCreate, ProjectCreate, VariantCreate
+from .project_files import ProjectFiles, flush_safely
+from .project_storage import available_directory, documents_directory, project_destination
 from .security import Confirmations
 
 JSON_FIELDS = {"metadata", "specs", "tags", "references", "payload"}
@@ -60,12 +62,14 @@ class Store:
         self.db.initialize()
         self.confirmations = Confirmations(self.db.data_dir)
         self.db.flush_events()
+        flush_safely(self)
 
     @contextmanager
     def write(self):
         with self.db.transaction() as connection:
             yield connection
         self.db.flush_events()
+        flush_safely(self)
 
     @staticmethod
     def get(connection, table, key):
@@ -76,6 +80,10 @@ class Store:
 
     @staticmethod
     def event(connection, action, entity_type, entity_id, payload):
+        from .accounts import actor
+
+        if actor.get():
+            payload = {**payload, "actor_user_id": actor.get()}
         insert(
             connection,
             "events",
@@ -88,6 +96,7 @@ class Store:
                 "created_at": now(),
             },
         )
+        ProjectFiles.changed(connection, action, entity_type, entity_id, payload)
 
     @staticmethod
     def columns(data):
@@ -159,8 +168,49 @@ class Store:
         return self._project(connection, key)
 
     def create_project(self, data: ProjectCreate):
-        with self.write() as connection:
-            return self._create_project(connection, data)
+        root = self.get_project_path()["path"] if data.create_folder else None
+        created = None
+        try:
+            with self.write() as connection:
+                if data.create_folder:
+                    destination = project_destination(root, data.name)
+                    require(not data.root_path or Path(data.root_path) == destination,
+                            "project_destination_changed", "El destino ha cambiado. Revisa la ruta propuesta.", 409)
+                    registered = connection.execute("SELECT root_path FROM projects").fetchall()
+                    require(not any(Path(row[0]).resolve() == destination.resolve() for row in registered),
+                            "project_folder_collision", "La ruta ya pertenece a un proyecto registrado.", 409)
+                    try:
+                        destination.mkdir()
+                    except FileExistsError:
+                        require(False, "project_folder_collision", "El destino ya existe.", 409)
+                    except OSError:
+                        require(False, "project_path_unavailable", "No se pudo crear la carpeta de proyecto.")
+                    created = destination
+                    data = data.model_copy(update={"root_path": str(destination)})
+                value = self._create_project(connection, data)
+        except Exception:
+            if created is not None:
+                try:
+                    created.rmdir()  # Never delete contents, even if another process wrote them.
+                except OSError:
+                    pass
+            raise
+        return self.project(value["id"])
+
+    def get_project_path(self):
+        value = self.get_setting("project_path")
+        if value is None:
+            path = documents_directory() / "ProjectBench"
+            try:
+                path.mkdir(exist_ok=True)
+            except OSError:
+                require(False, "project_path_unavailable", "No se pudo inicializar Documentos/ProjectBench.")
+            value = self.set_project_path({"path": str(path)})
+        return value
+
+    def set_project_path(self, value):
+        path = available_directory(value.get("path"))
+        return self.set_setting("project_path", {"path": str(path)})
 
     def _project(self, connection, key):
         value = self.get(connection, "projects", key)
@@ -187,6 +237,7 @@ class Store:
         value["content_types"] = self.project_types(value, value["parts"])
         value["classification"] = project_classification(value, value["parts"])
         value["parts_count"] = len(value["parts"])
+        value["metadata_sync"] = ProjectFiles.status(connection, key)
         return value
 
     @staticmethod
@@ -265,6 +316,14 @@ class Store:
             changes["relative_path"] = self.part_path(project["root_path"], changes["relative_path"])
         if table == "variants":
             self._check_duplicate(connection, {**old, **changes}, excluding=key)
+        if table == "projects" and ("metadata" in changes or "root_path" in changes):
+            workspace = changes.get("metadata", old["metadata"]).get("workspace")
+            if workspace is not None:
+                from .models import WorkspaceConfig
+                from .project_structure import ProjectStructure
+                project = {**self._project(connection, key), **changes}
+                ProjectStructure(self, None).validate(project, Path(project["root_path"]).resolve(),
+                                                     WorkspaceConfig.model_validate(workspace))
         values = self.columns(changes)
         values.update(updated_at=now(), revision=revision + 1)
         columns = ",".join('"' + name + '"=?' for name in values)
@@ -943,24 +1002,42 @@ class Store:
 
     def materials(self, project_id):
         with self.db.transaction(False) as connection:
-            self.get(connection, "projects", project_id)
-            needs = []
-            for row in connection.execute(
-                "SELECT * FROM material_needs WHERE project_id=? ORDER BY created_at,id", (project_id,)
-            ):
-                value = dict(row)
-                used = connection.execute(
-                    """SELECT coalesce(sum(b.quantity),0) FROM balances b JOIN locations l ON l.id=b.location_id
+            return self._materials(connection, project_id)
+
+    def _materials(self, connection, project_id):
+        self.get(connection, "projects", project_id)
+        needs = []
+        remaining = {}
+        for row in connection.execute(
+            "SELECT * FROM material_needs WHERE project_id=? ORDER BY created_at,id", (project_id,)
+        ):
+            value = dict(row)
+            used = connection.execute(
+                """SELECT coalesce(sum(b.quantity),0) FROM balances b JOIN locations l ON l.id=b.location_id
                     JOIN conditions c ON c.id=b.condition_id WHERE l.project_id=? AND l.part_id IS ? AND b.variant_id=? AND c.usable=1""",
-                    (project_id, value["part_id"], value["variant_id"]),
-                ).fetchone()[0]
-                value.update(in_use=used, missing=max(0, value["quantity"] - used))
-                needs.append(value)
-            return {
-                "project_id": project_id,
-                "needs": needs,
-                "in_use": self._balances(connection, project_id=project_id),
-            }
+                (project_id, value["part_id"], value["variant_id"]),
+            ).fetchone()[0]
+            value.update(in_use=used, missing=max(0, value["quantity"] - used))
+            variant = value["variant_id"]
+            if variant not in remaining:
+                remaining[variant] = connection.execute(
+                    "SELECT coalesce(sum(b.quantity),0) FROM balances b JOIN locations l ON l.id=b.location_id JOIN conditions c ON c.id=b.condition_id WHERE b.variant_id=? AND l.kind='warehouse' AND c.usable=1",
+                    (variant,)).fetchone()[0]
+            value["available_in_warehouse"] = remaining[variant]
+            value["covered_from_warehouse"] = min(value["missing"], remaining[variant])
+            remaining[variant] -= value["covered_from_warehouse"]
+            value["to_acquire"] = value["missing"] - value["covered_from_warehouse"]
+            needs.append(value)
+        assigned = self._balances(connection, project_id=project_id)
+        units = sum(row["quantity"] for row in assigned)
+        usable = sum(row["quantity"] for row in assigned if row["usable"])
+        missing = sum(row["missing"] for row in needs)
+        state = "unassembled" if not units else "assigned" if not needs else "partial" if missing else "ready"
+        return {"project_id": project_id, "needs": needs, "in_use": assigned,
+                "assembly": {"state": state, "assigned_units": units, "usable_units": usable,
+                             "required_units": sum(row["quantity"] for row in needs),
+                             "missing_units": missing, "has_assigned_hardware": units > 0},
+                "metadata_sync": ProjectFiles.status(connection, project_id)}
 
     def events(self, after=0, limit=100, latest=False):
         with self.db.transaction(False) as connection:

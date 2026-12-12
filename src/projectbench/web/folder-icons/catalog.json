@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "paths": {
+    ".project": "project",
+    ".docs": "docs",
+    ".hardware": "hardware",
+    ".tools": "tools",
+    ".data": "data",
+    ".docs/api": "api",
+    ".docs/cli": "cli",
+    ".docs/protocols": "protocols",
+    ".docs/guides": "guides",
+    ".docs/media": "media"
+  },
+  "types": {
+    "project": {
+      "label": "Proyecto",
+      "svg": "project.svg",
+      "ico": "project.ico"
+    },
+    "docs": {
+      "label": "Documentación",
+      "svg": "docs.svg",
+      "ico": "docs.ico"
+    },
+    "hardware": {
+      "label": "Hardware",
+      "svg": "hardware.svg",
+      "ico": "hardware.ico"
+    },
+    "tools": {
+      "label": "Utilidades",
+      "svg": "tools.svg",
+      "ico": "tools.ico"
+    },
+    "data": {
+      "label": "Datos",
+      "svg": "data.svg",
+      "ico": "data.ico"
+    },
+    "api": {
+      "label": "API",
+      "svg": "api.svg",
+      "ico": "api.ico"
+    },
+    "cli": {
+      "label": "Comandos / CLI",
+      "svg": "cli.svg",
+      "ico": "cli.ico"
+    },
+    "protocols": {
+      "label": "Protocolos",
+      "svg": "protocols.svg",
+      "ico": "protocols.ico"
+    },
+    "guides": {
+      "label": "Guías",
+      "svg": "guides.svg",
+      "ico": "guides.ico"
+    },
+    "media": {
+      "label": "Medios",
+      "svg": "media.svg",
+      "ico": "media.ico"
+    }
+  }
+}

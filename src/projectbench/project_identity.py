@@ -16,16 +16,20 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .classification import project_classification, record_classification
-from .database import encode
+from .database import encode, now
 from .errors import DomainError, require
+from .file_io import replace_file
 from .models import (
+    NeedCreate,
     PartCreate,
     PartUpdate,
     ProjectManifest,
     ProjectUpdate,
     ToolConfiguration,
+    VariantCreate,
     Version,
 )
+from .project_files import ProjectFiles, safe_automation
 
 
 def numeric_version(value):
@@ -65,6 +69,10 @@ def file_version(path, text, specification=None):
                         return ast.literal_eval(node.value)
                 return None
         if name in {"version", "version.txt", ".version"}:
+            if name == ".version" and text.lstrip().startswith("{"):
+                data = json.loads(text)
+                if isinstance(data, dict) and data.get("format") == "projectbench.composition":
+                    return None
             return text.strip()
         if name in {"package.json", "version.json", "projectbench.json", "project.json"}:
             data = json.loads(text)
@@ -329,6 +337,18 @@ class ProjectIdentity:
                           for item in configured if isinstance(item, (str, dict))]
             configured = [item for item in configured if isinstance(item, str)]
             paths.update(configured)
+            for hint in manifest.get("imported_versions", []) if manifest else []:
+                if not isinstance(hint, dict) or hint.get("version") is None:
+                    continue
+                part_path = hint.get("part_path")
+                part = next((p for p in project.get("parts", []) if p["relative_path"] == part_path), None)
+                version = numeric_version(hint["version"])
+                candidates.append({"source": ".project · versión importada" + (" · " + str(part_path) if part_path else ""),
+                                   "raw": hint["version"], "version": version, "valid": bool(version),
+                                   "scope": "part" if part else "other" if part_path else "project",
+                                   "target_id": part["id"] if part else None if part_path else project["id"],
+                                   "part_name": part["name"] if part else None,
+                                   "origin": "Archivo de trabajo", "tracked": False, "priority": 1})
             for portable_part in manifest.get("parts", []) if manifest else []:
                 if not isinstance(portable_part, dict) or portable_part.get("version") is None:
                     continue
@@ -460,27 +480,46 @@ class ProjectIdentity:
             file = {"exists": True, "path": ".project/projectbench.json", "error": exc.message, "data": None}
         return {"versions": self.versions(project, root), "manifest": file, "revision": project["revision"]}
 
-    @staticmethod
-    def safe_automation(value):
-        clean = json.loads(encode(value))
+    safe_automation = staticmethod(safe_automation)
 
-        def filter_value(item):
-            if isinstance(item, dict):
-                for key, child in list(item.items()):
-                    if key == "environment" and isinstance(child, dict):
-                        item[key] = {
-                            name: content
-                            for name, content in child.items()
-                            if not re.search(r"secret|token|password|api.?key", name, re.IGNORECASE)
-                        }
-                    else:
-                        filter_value(child)
-            elif isinstance(item, list):
-                for child in item:
-                    filter_value(child)
-
-        filter_value(clean)
-        return clean
+    def load_assembly(self, connection, project_id, requirements):
+        parts = {part["relative_path"].casefold(): part["id"]
+                 for part in self.store._project(connection, project_id)["parts"]}
+        for requirement in requirements:
+            part_path = requirement.get("part_path")
+            require(not part_path or part_path.casefold() in parts, "assembly_part",
+                    "Una pieza de la lista de ensamblaje apunta a una parte inexistente.", 409)
+            data = VariantCreate.model_validate(requirement["component"])
+            values = data.model_dump(mode="json")
+            identity = "part_number" if values["part_number"] else "name"
+            variant = None
+            for row in connection.execute(f"SELECT id FROM variants WHERE lower({identity})=lower(?)", (values[identity],)):
+                candidate = self.store.get(connection, "variants", row["id"])
+                if (candidate["manufacturer"].casefold() == values["manufacturer"].casefold()
+                        and candidate["package"].casefold() == values["package"].casefold()
+                        and encode(candidate["specs"]) == encode(values["specs"])):
+                    variant = candidate
+                    break
+            if variant is None:
+                variant = self.store._create_variant(connection, data)
+            part_id = parts.get(part_path.casefold()) if part_path else None
+            old = connection.execute("SELECT id FROM material_needs WHERE project_id=? AND part_id IS ? AND variant_id=?",
+                                     (project_id, part_id, variant["id"])).fetchone()
+            timestamp = now()
+            if old:
+                connection.execute("UPDATE material_needs SET quantity=?,notes=?,updated_at=? WHERE id=?",
+                                   (requirement["quantity"], requirement["notes"], timestamp, old[0]))
+                self.store.event(connection, "need.updated", "need", old[0], {"project_id": project_id})
+            else:
+                # Importing a requirement never creates an inventory movement.
+                from .store import insert
+                key = str(uuid.uuid4())
+                item = NeedCreate(variant_id=variant["id"], part_id=part_id,
+                                  quantity=requirement["quantity"], notes=requirement["notes"])
+                insert(connection, "material_needs", {"id": key, "project_id": project_id,
+                                                      **item.model_dump(), "created_at": timestamp,
+                                                      "updated_at": timestamp})
+                self.store.event(connection, "need.created", "need", key, {"project_id": project_id})
 
     def build(self, project_id, action, request):
         project, root = self.tools.root(project_id)
@@ -500,40 +539,11 @@ class ProjectIdentity:
                 "Ese archivo no pertenece a ProjectBench; se conserva sin cambios.",
                 409,
             )
-            old_parts = {
-                part.get("relative_path"): part
-                for part in existing.get("parts", [])
-                if isinstance(part, dict)
-            }
-            parts = []
-            for part in project["parts"]:
-                parts.append(
-                    {
-                        **old_parts.get(part["relative_path"], {}),
-                        **{
-                            key: part[key]
-                            for key in ("name", "kind", "relative_path", "description", "version")
-                        },
-                        "id": part["metadata"].get("portable_id", part["id"]),
-                        "classification": record_classification(part),
-                    }
-                )
-            manifest = {
-                **existing,
-                "format": "projectbench.project",
-                "schema": 1,
-                "id": existing.get("id") or project["metadata"].get("portable_id", project["id"]),
-                **{key: project[key] for key in ("name", "kind", "status", "description", "version")},
-                "parts": parts,
-                "content_types": project.get("content_types", []),
-                "classification": record_classification(project),
-                "automation": self.safe_automation(
-                    project["metadata"].get("automation", {"recipes": [], "profiles": {}})
-                ),
-                "version_sources": [item if isinstance(item, str) else item.model_dump()
-                                    for item in request.version_sources]
-                if request.version_sources is not None else existing.get("version_sources", []),
-            }
+            with self.store.db.transaction(False) as connection:
+                manifest = ProjectFiles(self.store).manifest(connection, project, existing)
+            if request.version_sources is not None:
+                manifest["version_sources"] = [item if isinstance(item, str) else item.model_dump()
+                                               for item in request.version_sources]
             source = target
         else:
             source, manifest = self.source(root)
@@ -559,6 +569,30 @@ class ProjectIdentity:
                 "Las rutas de partes deben ser unicas.",
                 409,
             )
+            by_id = {part.id: part for part in model.parts if part.id}
+            require(len(by_id) == sum(part.id is not None for part in model.parts),
+                    "metadata_part_id", "Las identidades de las partes deben ser únicas.", 409)
+            for part in model.parts:
+                seen, parent = {part.id} if part.id else set(), part.parent_id
+                while parent:
+                    require(parent in by_id and parent not in seen, "metadata_parent",
+                            "La jerarquía de partes contiene un ciclo o una parte superior desconocida.", 409)
+                    seen.add(parent)
+                    parent = by_id[parent].parent_id
+            scopes = {part.relative_path.casefold() for part in model.parts}
+            scopes.update(part["relative_path"].casefold() for part in project["parts"])
+            required_components = set()
+            for need in model.assembly:
+                require(not need.part_path or need.part_path.casefold() in scopes, "assembly_part",
+                        "La lista de ensamblaje apunta a una parte inexistente.", 409)
+                component = need.component
+                identity = (need.part_path.casefold() if need.part_path else None,
+                            (component.part_number or component.name).casefold(),
+                            component.manufacturer.casefold(), component.package.casefold(),
+                            encode(component.specs.model_dump()))
+                require(identity not in required_components, "duplicate_assembly",
+                        "La lista repite la misma variante en el mismo ámbito.", 409)
+                required_components.add(identity)
         except (ValidationError, TypeError) as exc:
             raise DomainError(
                 "metadata_invalid", "Los metadatos o las recetas no cumplen el formato esperado.", 409
@@ -572,6 +606,7 @@ class ProjectIdentity:
                 "digest": digest,
                 "manifest": model.model_dump(by_alias=True),
                 "action": action,
+                "hardware_revision": hashlib.sha256(encode(self.store.materials(project_id)).encode()).hexdigest(),
             },
             project,
             root,
@@ -603,7 +638,7 @@ class ProjectIdentity:
                         stream.write(json.dumps(payload["manifest"], ensure_ascii=False, indent=2) + "\n")
                         stream.flush()
                         os.fsync(stream.fileno())
-                    os.replace(temporary, target)
+                    replace_file(temporary, target)
                     rollback["written"] = True
                 finally:
                     temporary.unlink(missing_ok=True)
@@ -614,6 +649,7 @@ class ProjectIdentity:
                     project_id,
                     {"path": ".project/projectbench.json"},
                 )
+                ProjectFiles.adopt(connection, project_id, target)
                 return {"written": True, "path": ".project/projectbench.json"}
             manifest = payload["manifest"]
             metadata = {
@@ -641,11 +677,13 @@ class ProjectIdentity:
                 ),
             )
             existing = {part["relative_path"].casefold(): part for part in project["parts"]}
+            loaded_parts = {}
             for part in manifest["parts"]:
                 values = {field: part[field] for field in ("name", "kind", "description", "relative_path")}
                 classification = part.get("classification") or record_classification({"kind": part["kind"]})
                 old = existing.get(part["relative_path"].casefold())
                 if old:
+                    loaded_parts[part["id"]] = old["id"]
                     self.store._update(
                         connection,
                         "parts",
@@ -661,7 +699,7 @@ class ProjectIdentity:
                         ),
                     )
                 else:
-                    self.store._create_part(
+                    created_part = self.store._create_part(
                         connection,
                         project_id,
                         PartCreate(
@@ -672,6 +710,23 @@ class ProjectIdentity:
                             },
                         ),
                     )
+                    loaded_parts[part["id"]] = created_part["id"]
+            for part in manifest["parts"]:
+                if part["id"]:
+                    connection.execute("UPDATE parts SET parent_id=? WHERE id=?",
+                                       (loaded_parts.get(part.get("parent_id")), loaded_parts[part["id"]]))
+            self.load_assembly(connection, project_id, manifest["assembly"])
+            if manifest.get("workspace") is not None:
+                loaded = self.store._project(connection, project_id)
+                self.store._update(connection, "projects", project_id,
+                                   ProjectUpdate(expected_revision=loaded["revision"],
+                                                 metadata={**loaded["metadata"], "workspace": manifest["workspace"]}))
+            if target.is_file():
+                ProjectFiles.adopt(connection, project_id, target)
+                state = ProjectFiles.status(connection, project_id)
+                state["version_hints"] = [{"part_path": None, "version": manifest["version"]}] + [
+                    {"part_path": part["relative_path"], "version": part["version"]} for part in manifest["parts"]]
+                ProjectFiles.save_status(connection, project_id, state)
             self.store.event(
                 connection,
                 "project.metadata.loaded",
@@ -679,7 +734,7 @@ class ProjectIdentity:
                 project_id,
                 {"path": payload["source"], "parts": len(manifest["parts"])},
             )
-            return {"loaded": True, "versions_unchanged": True, "parts": len(manifest["parts"])}
+            return {"loaded": True, "versions_unchanged": True, "parts": len(manifest["parts"]), "assembly_requirements": len(manifest["assembly"]), "stock_changed": False}
 
         try:
             return self.store._operation(key, "project-metadata-" + action, logical, execute)

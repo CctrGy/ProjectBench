@@ -48,6 +48,8 @@ class Model(BaseModel):
                 **value,
                 "classification": Classification.model_validate(value["classification"]).model_dump(),
             }
+        if info.field_name == "metadata" and isinstance(value, dict) and value.get("workspace") is not None:
+            value = {**value, "workspace": WorkspaceConfig.model_validate(value["workspace"]).model_dump(by_alias=True)}
         return value
 
 
@@ -143,6 +145,108 @@ class ManifestPart(Model):
     description: StrictStr = ""
     version: Version | None = None
     classification: Classification | None = None
+    parent_id: Text | None = None
+
+
+class ManifestRequirement(Model):
+    component_id: Text | None = None
+    component: VariantCreate
+    part_path: Text | None = None
+    quantity: Quantity
+    notes: StrictStr = ""
+
+
+class RepositoryLink(Model):
+    id: Text
+    name: Text
+    purpose: StrictStr = ""
+    relative_path: Text
+    part_ids: list[Text] = Field(default_factory=list, max_length=100)
+    version: Annotated[StrictStr, Field(max_length=200)] = ""
+    url: Annotated[StrictStr, Field(max_length=2048)] = ""
+    automation: dict[str, JsonValue] = Field(default_factory=lambda: {"recipes": [], "profiles": {}})
+    protocols: dict[str, list[Text]] = Field(default_factory=dict)
+    downloads: dict[str, StrictStr] = Field(default_factory=dict)
+
+    @field_validator("automation")
+    @classmethod
+    def valid_automation(cls, value):
+        ToolConfiguration.model_validate({"expected_revision": 1, **value})
+        return value
+
+
+class WorkspaceSection(Model):
+    id: Annotated[StrictStr, Field(pattern=r"^[a-z][a-z0-9_-]{0,47}$")]
+    title: Text
+    path: Text
+    view: Literal["document", "explorer", "gallery", "table"] = "explorer"
+    icon: Literal["project", "docs", "hardware", "tools", "data", "api", "cli", "protocols", "guides", "media"] = "docs"
+    visible: StrictBool = True
+    rules: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class SharedContract(Model):
+    id: Text
+    name: Text
+    path: Text
+    version: Text
+    implementations: dict[str, Text] = Field(default_factory=dict)
+
+
+class PendingMaterial(Model):
+    id: Text
+    name: Text
+    reference: StrictStr = ""
+    quantity: Quantity
+    part_id: Text | None = None
+    notes: StrictStr = ""
+    supplier_url: StrictStr = ""
+
+
+class WorkspaceConfig(Model):
+    schema_version: Literal[1] = Field(default=1, alias="schema")
+    repositories: list[RepositoryLink] = Field(default_factory=list, max_length=100)
+    sections: list[WorkspaceSection] = Field(default_factory=list, max_length=50)
+    contracts: list[SharedContract] = Field(default_factory=list, max_length=100)
+    pending_materials: list[PendingMaterial] = Field(default_factory=list, max_length=1000)
+    hardware_revision: StrictStr = ""
+
+
+class WorkspaceEdit(Model):
+    expected_revision: Quantity
+    workspace: WorkspaceConfig
+
+
+class StructurePrepare(Model):
+    expected_revision: Quantity
+    folders: list[Text] = Field(default_factory=list, max_length=50)
+
+
+class WorkspaceDocument(Model):
+    path: Text
+    expected_digest: StrictStr | None = None
+    text: Annotated[StrictStr, Field(max_length=262144)]
+
+
+class StableRequest(Model):
+    expected_revision: Quantity
+    label: Text
+    reason: Text
+    evidence: Annotated[StrictStr, Field(max_length=10000)] = ""
+    validated: StrictBool = False
+    paths: list[Text] = Field(default_factory=list, max_length=500)
+
+
+class StableRestore(Model):
+    expected_revision: Quantity
+    marker_id: Annotated[StrictStr, Field(pattern=r"^[a-f0-9-]{36}$")]
+    paths: list[Text] = Field(min_length=1, max_length=500)
+
+
+class MaterialLink(Model):
+    expected_revision: Quantity
+    material_id: Text
+    variant_id: Text
 
 
 class ProjectManifest(Model):
@@ -159,13 +263,16 @@ class ProjectManifest(Model):
     parts: list[ManifestPart] = Field(default_factory=list, max_length=100)
     automation: dict[str, JsonValue] = Field(default_factory=lambda: {"recipes": [], "profiles": {}})
     version_sources: list[Text | VersionSource] = Field(default_factory=list, max_length=40)
+    assembly: list[ManifestRequirement] = Field(default_factory=list, max_length=10000)
+    workspace: WorkspaceConfig | None = None
 
     model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
 
 
 class ProjectCreate(Model):
     name: Text
-    root_path: Text
+    root_path: Text = ""
+    create_folder: bool = Field(default=False, exclude=True)
     description: StrictStr = ""
     kind: Text = "software"
     status: Text = "active"
@@ -375,3 +482,53 @@ class ClientHello(Model):
 class DemoVersion(Model):
     protocol: Literal[1] = 1
     version: Version
+
+
+class AccountLogin(Model):
+    username: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9._-]{1,60}$")]
+    password: SecretStr = Field(min_length=1, max_length=256)
+    label: Annotated[StrictStr, Field(min_length=1, max_length=100)] = "Navegador"
+
+
+class AccountCreate(Model):
+    username: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9._-]{1,60}$")]
+    nickname: Annotated[StrictStr, Field(min_length=1, max_length=100)]
+    password: SecretStr = Field(min_length=12, max_length=256)
+    level_access: Annotated[StrictInt, Field(ge=0, le=255)] = 0
+
+
+class ProfileUpdate(Model):
+    expected_revision: Quantity
+    nickname: Annotated[StrictStr, Field(min_length=1, max_length=100)] | None = None
+    password: SecretStr | None = Field(default=None, min_length=12, max_length=256)
+    current_password: SecretStr | None = Field(default=None, max_length=256)
+
+    @model_validator(mode="after")
+    def no_null_changes(self):
+        if any(getattr(self, key) is None for key in self.model_fields_set - {"current_password"}):
+            raise ValueError("Los campos editados no pueden ser nulos.")
+        return self
+
+
+class AccountUpdate(ProfileUpdate):
+    username: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9._-]{1,60}$")] | None = None
+    level_access: Annotated[StrictInt, Field(ge=0, le=255)] | None = None
+    active: StrictBool | None = None
+
+
+class AccessLevel(Model):
+    level: Annotated[StrictInt, Field(ge=0, le=255)]
+    name: Annotated[StrictStr, Field(min_length=1, max_length=100)]
+
+
+class PermissionUpdate(Model):
+    level: Annotated[StrictInt, Field(ge=0, le=255)]
+
+
+class PairingRedeem(Model):
+    token: Annotated[StrictStr, Field(min_length=20, max_length=100)]
+    label: Annotated[StrictStr, Field(min_length=1, max_length=100)] = "Móvil"
+
+
+class LegacyAccessUpdate(Model):
+    enabled: StrictBool
